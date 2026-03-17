@@ -1,16 +1,67 @@
-# React + Vite
+# Eventefy Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend application for **Eventefy**, built with **React + Vite**.
 
-Currently, two official plugins are available:
+## Prerequisites
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Node.js (LTS recommended)
+- npm
 
-## React Compiler
+## Clone the Repository
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+git clone https://gitlab.com/moaaadl/eventefy-frontend.git
+cd eventefy-frontend
+```
 
-## Expanding the ESLint configuration
+## Install Dependencies
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+```
+
+## Run in Development
+
+```bash
+npm run dev
+```
+
+The app will run on the local URL shown in terminal (usually `http://localhost:5173`).
+
+## Available Scripts
+
+- `npm run dev` — Start development server
+- `npm run build` — Build for production
+- `npm run preview` — Preview production build
+- `npm run lint` — Run ESLint checks
+
+## Team Workflow (GitLab)
+
+1. Sync with latest `main`
+2. Create a branch:
+   ```bash
+   git checkout -b [YourName]-dev
+   ```
+3. Make changes and commit:
+   ```bash
+   git add .
+   git commit -m "type: short description"
+   ```
+4. Push branch:
+   ```bash
+   git push -u origin [YourName]-dev
+   ```
+5. Open a **Merge Request** to `main`
+6. Address review comments, then merge
+
+## Project Structure
+
+```text
+.
+├── public/
+├── src/
+├── index.html
+├── vite.config.js
+├── eslint.config.js
+└── package.json
+```
