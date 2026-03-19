@@ -221,6 +221,7 @@ function Profile() {
       setRawProfile(updated);
       setAvatarUrl(getProfileImage(updated) || avatarUrl);
       localStorage.setItem("user", JSON.stringify(updated));
+      window.dispatchEvent(new Event("profileUpdated"));
       if (showSuccessToast) {
         setToast({ type: "success", message: "Profil mis à jour avec succès." });
       }
@@ -346,6 +347,7 @@ function Profile() {
       setRawProfile(refreshed);
       setAvatarUrl(getProfileImage(refreshed) || avatarUrl);
       localStorage.setItem("user", JSON.stringify(refreshed || {}));
+      window.dispatchEvent(new Event("profileUpdated"));
       setSelectedPhoto(null);
       setToast({ type: "success", message: "Photo de profil mise à jour." });
     } catch (error) {
