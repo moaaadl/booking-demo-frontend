@@ -32,7 +32,7 @@ const Navbar = () => {
   const navLinks = [
     { label: 'Accueil', path: '/' },
     { label: 'Historique', path: '/historique' },
-    { label: 'Profil', path: '/profil' },
+    { label: 'Profil', path: '/profile' },
   ];
 
   return (
