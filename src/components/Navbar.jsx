@@ -1,16 +1,82 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import api from '@/lib/api';
+import { getProfileImage, getMyProfile } from '@/services/profileService';
 
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [loggingOut, setLoggingOut] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('token'));
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+      return null;
+    }
+  });
+  const dropdownRef = useRef(null);
 
   useEffect(() => {
-    setIsLoggedIn(!!localStorage.getItem('token'));
+    const token = localStorage.getItem('token');
+    setIsLoggedIn(!!token);
+
+    if (token) {
+      // Fetch fresh profile in the background to update any outdated data
+      getMyProfile()
+        .then((profile) => {
+          if (profile && Object.keys(profile).length > 0) {
+            setUser(profile);
+            localStorage.setItem('user', JSON.stringify(profile));
+          }
+        })
+        .catch(() => {});
+    } else {
+      setUser(null);
+    }
+    
+    setIsDropdownOpen(false); // Close dropdown when navigation changes
   }, [location]);
+
+  useEffect(() => {
+    const handleProfileUpdate = () => {
+      try {
+        const freshUser = JSON.parse(localStorage.getItem('user') || 'null');
+        if (freshUser) setUser(freshUser);
+      } catch {
+        // ignore
+      }
+    };
+
+    window.addEventListener("profileUpdated", handleProfileUpdate);
+    return () => window.removeEventListener("profileUpdated", handleProfileUpdate);
+  }, []);
+
+  // Ensure we don't accidentally treat the string "null" as a valid URL
+  const rawAvatarUrl = user ? getProfileImage(user) : null;
+  const avatarUrl = (rawAvatarUrl && rawAvatarUrl !== 'null') ? rawAvatarUrl : null;
+  const userName = 
+    user?.name || 
+    user?.nom || 
+    user?.fullName || 
+    user?.full_name || 
+    [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 
+    [user?.first_name, user?.last_name].filter(Boolean).join(' ') || 
+    user?.email || 
+    'U';
+  
+  const finalAvatar = avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=2A8BE7&color=fff&bold=true`;
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const isActive = (path) => location.pathname === path;
 
@@ -73,18 +139,57 @@ const Navbar = () => {
             </button>
 
             {isLoggedIn ? (
-              <button
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="flex items-center gap-2 text-[13px] font-medium text-red-500 hover:text-red-600 transition-colors duration-200 disabled:opacity-50"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                  <polyline points="16 17 21 12 16 7"/>
-                  <line x1="21" y1="12" x2="9" y2="12"/>
-                </svg>
-                {loggingOut ? 'Déconnexion...' : 'Déconnexion'}
-              </button>
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                  className="flex items-center justify-center w-9 h-9 rounded-full bg-slate-50 border border-slate-100 transition-all duration-200 overflow-hidden shadow-sm shrink-0"
+                >
+                  <img 
+                    src={finalAvatar} 
+                    alt="Profil" 
+                    className="w-full h-full object-cover" 
+                    onError={(e) => {
+                      // Fallback if the image URL is broken
+                      e.target.onerror = null;
+                      e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=2A8BE7&color=fff&bold=true`;
+                    }}
+                  />
+                </button>
+
+                {isDropdownOpen && (
+                  <div className="absolute right-0 mt-3 w-52 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-slate-100 py-2 z-50 animate-in fade-in zoom-in-95 duration-200">
+                    <Link
+                      to="/profile"
+                      onClick={() => setIsDropdownOpen(false)}
+                      className="w-full text-left px-4 py-2.5 text-[13px] font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                      </svg>
+                      Mon profil
+                    </Link>
+                    
+                    <div className="h-px bg-slate-100 my-1 mx-3" />
+                    
+                    <button
+                      onClick={() => {
+                        setIsDropdownOpen(false);
+                        handleLogout();
+                      }}
+                      disabled={loggingOut}
+                      className="w-full text-left px-4 py-2.5 text-[13px] font-medium text-red-500 hover:bg-red-50 flex items-center gap-2.5 transition-colors disabled:opacity-50"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                      </svg>
+                      {loggingOut ? 'Déconnexion...' : 'Déconnexion'}
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               <Link
                 to="/login"
