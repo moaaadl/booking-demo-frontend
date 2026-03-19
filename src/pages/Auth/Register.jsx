@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { setAuthToken } from "./api/httpClient";
-import { registerUser } from "./services/authService";
+import { setAuthToken } from "@/api/httpClient";
+import { registerUser } from "@/services/authService";
 
 const CheckIcon = () => (
   <svg
