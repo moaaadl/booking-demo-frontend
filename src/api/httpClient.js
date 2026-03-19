@@ -5,7 +5,7 @@ const TOKEN_KEYS = ["eventefy_token", "token", "authToken", "accessToken"];
 export const getAuthToken = () => {
   for (const key of TOKEN_KEYS) {
     const value = localStorage.getItem(key);
-    if (value) {
+    if (value && value !== "undefined" && value !== "null") {
       return value;
     }
   }
@@ -21,7 +21,7 @@ export const setAuthToken = (token) => {
 };
 
 const httpClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api",
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api",
   timeout: 15000,
 });
 
