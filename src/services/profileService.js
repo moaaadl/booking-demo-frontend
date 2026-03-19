@@ -1,163 +1,44 @@
-import httpClient from "../api/httpClient";
-
-const splitEndpoints = (value, fallback) => {
-  if (!value) {
-    return fallback;
-  }
-  const parsed = value
-    .split(",")
-    .map((endpoint) => endpoint.trim())
-    .filter(Boolean);
-
-  return parsed.length ? parsed : fallback;
-};
-
-const GET_PROFILE_ENDPOINTS = splitEndpoints(
-  import.meta.env.VITE_PROFILE_GET_ENDPOINTS,
-  [
-    "/profile",
-    "/user",
-    "/user/profile",
-    "/users/profile",
-    "/users/me",
-    "/auth/me",
-    "/auth/user",
-  ],
-);
-
-const UPDATE_PROFILE_ENDPOINTS = splitEndpoints(
-  import.meta.env.VITE_PROFILE_UPDATE_ENDPOINTS,
-  [
-    "/profile",
-    "/profile/update",
-    "/user",
-    "/user/profile",
-    "/users/profile",
-    "/users/update-profile",
-    "/auth/profile",
-  ],
-);
-
-const PHOTO_UPLOAD_ENDPOINTS = splitEndpoints(
-  import.meta.env.VITE_PROFILE_PHOTO_ENDPOINTS,
-  [
-    "/profile",
-    "/profile/update",
-    "/user",
-    "/user/profile",
-    "/users/profile",
-    "/users/update-profile",
-    "/auth/profile",
-    "/users/profile/photo",
-    "/profile/photo",
-    "/users/me/photo",
-    "/users/avatar",
-    "/profile/avatar",
-  ],
-);
-
-const PASSWORD_UPDATE_ENDPOINTS = splitEndpoints(
-  import.meta.env.VITE_PASSWORD_UPDATE_ENDPOINTS,
-  [
-    "/change-password",
-    "/password/change",
-    "/password/update",
-    "/profile/password",
-    "/user/password",
-    "/users/password",
-    "/auth/change-password",
-    "/auth/password/change",
-    "/auth/password/update",
-    // Note: endpoints génériques comme /profile supprimés pour éviter les faux positifs.
-    // Configurez VITE_PASSWORD_UPDATE_ENDPOINTS dans votre .env avec le bon endpoint Laravel.
-  ],
-);
-
-const COMBINED_PHOTO_UPLOAD_ENDPOINTS = Array.from(
-  new Set([...PHOTO_UPLOAD_ENDPOINTS, ...UPDATE_PROFILE_ENDPOINTS]),
-);
+import api from "@/lib/api";
 
 const extractProfile = (responseData) => {
-  if (!responseData) {
-    return {};
-  }
+  return responseData?.user || responseData?.data || responseData || {};
+};
 
-  if (responseData.data && typeof responseData.data === "object") {
-    return responseData.data;
-  }
-
-  if (responseData.user && typeof responseData.user === "object") {
-    return responseData.user;
-  }
-
-  return responseData;
+const handleApiError = (error) => {
+  const message =
+    error?.response?.data?.message ||
+    error?.response?.data?.error ||
+    error?.message ||
+    "Une erreur est survenue avec le serveur.";
+  
+  const err = new Error(message);
+  err.status = error?.response?.status || 500;
+  err.data = error?.response?.data;
+  throw err;
 };
 
 export const getProfileImage = (profile) => {
-  if (!profile || typeof profile !== "object") {
-    return "";
-  }
-
-  return (
-    profile.avatar_url ||
-    profile.photoUrl ||
-    profile.photo ||
-    profile.avatar ||
-    profile.profileImage ||
-    profile.image ||
-    ""
-  );
+  if (!profile || typeof profile !== "object") return "";
+  return profile.avatar_url || profile.avatar || profile.photoUrl || profile.photo || "";
 };
 
-const requestWithFallback = async (
-  methods,
-  endpoints,
-  payload,
-  extraConfig = {},
-) => {
-  const methodList = Array.isArray(methods) ? methods : [methods];
-  let latestError = null;
-
-  for (const endpoint of endpoints) {
-    for (const method of methodList) {
-      try {
-        const response = await httpClient.request({
-          url: endpoint,
-          method,
-          data: payload,
-          ...extraConfig,
-        });
-        return extractProfile(response.data);
-      } catch (error) {
-        latestError = error;
-        const status = error?.response?.status;
-        if (status !== 404 && status !== 405) {
-          const apiMessage = error?.response?.data?.message;
-          const wrappedError = new Error(
-            apiMessage || error.message || "Erreur API",
-          );
-          wrappedError.status = status;
-          throw wrappedError;
-        }
-      }
-    }
+export const getMyProfile = async () => {
+  try {
+    const response = await api.get("/profile");
+    return extractProfile(response.data);
+  } catch (error) {
+    handleApiError(error);
   }
-
-  throw new Error(
-    latestError?.response?.data?.message ||
-      "Endpoint de profil introuvable. Vérifiez VITE_PROFILE_*_ENDPOINTS.",
-  );
 };
 
-export const getMyProfile = async () =>
-  requestWithFallback(["get"], GET_PROFILE_ENDPOINTS);
-
-export const updateMyProfile = async (payload) =>
-  requestWithFallback(
-    ["put", "patch", "post"],
-    UPDATE_PROFILE_ENDPOINTS,
-    payload,
-  );
+export const updateMyProfile = async (payload) => {
+  try {
+    const response = await api.post("/profile", payload);
+    return extractProfile(response.data);
+  } catch (error) {
+    handleApiError(error);
+  }
+};
 
 export const uploadMyProfilePhoto = async (file, profilePayload = {}) => {
   const formData = new FormData();
@@ -169,23 +50,17 @@ export const uploadMyProfilePhoto = async (file, profilePayload = {}) => {
     }
   });
 
-  return await requestWithFallback(
-    ["post", "put", "patch"],
-    COMBINED_PHOTO_UPLOAD_ENDPOINTS,
-    formData,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    },
-  );
+  try {
+    const response = await api.post("/profile", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return extractProfile(response.data);
+  } catch (error) {
+    handleApiError(error);
+  }
 };
 
-export const changeMyPassword = async ({
-  currentPassword,
-  newPassword,
-  confirmPassword,
-}) => {
+export const changeMyPassword = async ({ currentPassword, newPassword, confirmPassword }) => {
   const payload = {
     current_password: currentPassword,
     password: newPassword,
@@ -193,12 +68,9 @@ export const changeMyPassword = async ({
   };
 
   try {
-    return await requestWithFallback(
-      ["post"],
-      PASSWORD_UPDATE_ENDPOINTS,
-      payload,
-    );
+    const response = await api.post("/change-password", payload);
+    return response.data;
   } catch (error) {
-    throw error;
+    handleApiError(error);
   }
 };
