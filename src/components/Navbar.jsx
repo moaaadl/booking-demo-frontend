@@ -2,12 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import api from '@/lib/api';
 import { getProfileImage, getMyProfile } from '@/services/profileService';
+import { setAuthToken, getAuthToken } from '@/api/httpClient';
 
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [loggingOut, setLoggingOut] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('token'));
+  const [isLoggedIn, setIsLoggedIn] = useState(!!getAuthToken());
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [user, setUser] = useState(() => {
     try {
@@ -19,7 +20,7 @@ const Navbar = () => {
   const dropdownRef = useRef(null);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     setIsLoggedIn(!!token);
 
     if (token) {
@@ -56,15 +57,7 @@ const Navbar = () => {
   // Ensure we don't accidentally treat the string "null" as a valid URL
   const rawAvatarUrl = user ? getProfileImage(user) : null;
   const avatarUrl = (rawAvatarUrl && rawAvatarUrl !== 'null') ? rawAvatarUrl : null;
-  const userName = 
-    user?.name || 
-    user?.nom || 
-    user?.fullName || 
-    user?.full_name || 
-    [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 
-    [user?.first_name, user?.last_name].filter(Boolean).join(' ') || 
-    user?.email || 
-    'U';
+  const userName = user?.name || user?.email || 'U';
   
   const finalAvatar = avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=2A8BE7&color=fff&bold=true`;
 
@@ -87,6 +80,7 @@ const Navbar = () => {
     } catch (err) {
       console.error('Logout error:', err);
     } finally {
+      setAuthToken('');
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       setIsLoggedIn(false);
