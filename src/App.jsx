@@ -1,10 +1,113 @@
-import "./App.css";
+import React from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Login from "./pages/Auth/Login";
+import Register from "./pages/Auth/Register";
+import Home from "./pages/Home";
+import GoogleCallback from "./pages/Auth/GoogleCallback";
+import AdminDashboard from "./pages/Admin/Dashboard";
+import OrganizerDashboard from "./pages/Organizer/Dashboard";
+import Profile from "./Profile";
+import ForgotPassword from "./ForgotPassword";
+import ResetPassword from "./ResetPassword";
+import { getAuthToken } from "./api/httpClient";
+import "./index.css";
+
+const hasValidToken = () => {
+  const token = getAuthToken();
+  return Boolean(token && token !== "undefined" && token !== "null");
+};
+
+const hasActiveSession = () => hasValidToken();
+
+const ProtectedRoute = ({ children }) => {
+  const isAuthenticated = hasActiveSession();
+  return isAuthenticated ? children : <Navigate to="/login" replace />;
+};
+
+const getRedirectPath = () => {
+  try {
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    if (user?.role === "admin") return "/admin";
+    if (user?.role === "organisateur") return "/organisateur";
+    return "/";
+  } catch {
+    return "/";
+  }
+};
+
+const GuestRoute = ({ children }) => {
+  return hasActiveSession() ? (
+    <Navigate to={getRedirectPath()} replace />
+  ) : (
+    children
+  );
+};
 
 function App() {
   return (
-    <>
-      <div>Hello world!</div>
-    </>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <GuestRoute>
+              <Login />
+            </GuestRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <GuestRoute>
+              <Register />
+            </GuestRoute>
+          }
+        />
+        <Route path="/auth/google/callback" element={<GoogleCallback />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/organisateur"
+          element={
+            <ProtectedRoute>
+              <OrganizerDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/forgot-password"
+          element={
+            <GuestRoute>
+              <ForgotPassword />
+            </GuestRoute>
+          }
+        />
+        <Route
+          path="/password-reset/:token"
+          element={
+            <GuestRoute>
+              <ResetPassword />
+            </GuestRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to={getRedirectPath()} replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
