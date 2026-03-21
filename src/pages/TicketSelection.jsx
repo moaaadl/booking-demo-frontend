@@ -42,11 +42,11 @@ const TicketSelection = () => {
 
   const total = quantity * ticketPrice;
 
-  // Formatage du prix en Euro
+  // Formatage du prix en MAD
   const formatPrice = (price) => {
-    return new Intl.NumberFormat("fr-FR", {
+    return new Intl.NumberFormat("fr-MA", {
       style: "currency",
-      currency: "EUR",
+      currency: "MAD",
     }).format(price);
   };
 
