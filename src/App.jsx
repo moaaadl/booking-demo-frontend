@@ -7,7 +7,6 @@ import GoogleCallback from "./pages/Auth/GoogleCallback";
 import AdminDashboard from "./pages/Admin/Dashboard";
 import OrganizerDashboard from "./pages/Organizer/Dashboard";
 import Profile from "./Profile";
-import TicketSelection from "./pages/TicketSelection";
 import ForgotPassword from "./ForgotPassword";
 import ResetPassword from "./ResetPassword";
 import { getAuthToken } from "./api/httpClient";
@@ -104,14 +103,6 @@ function App() {
             <GuestRoute>
               <ResetPassword />
             </GuestRoute>
-          }
-        />
-        <Route
-          path="/events/:id/book"
-          element={
-            <ProtectedRoute>
-              <TicketSelection />
-            </ProtectedRoute>
           }
         />
         <Route path="*" element={<Navigate to={getRedirectPath()} replace />} />
