@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 
 const UpcomingEvents = () => {
@@ -96,9 +97,10 @@ const UpcomingEvents = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredEvents.length > 0 ? (
               filteredEvents.map((event) => (
-                <div
+                <Link
                   key={event.id}
-                  className="group rounded-2xl border border-gray-100 bg-white overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col"
+                  to={`/events/${event.id}`}
+                  className="group rounded-2xl border border-gray-100 bg-white overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer block"
                 >
                   {/* Image Container */}
                   <div className="relative h-64 overflow-hidden">
@@ -134,9 +136,9 @@ const UpcomingEvents = () => {
                       </div>
                     </div>
                   </div>
-                </div>
+                </Link>
               ))
-            ) : (
+             ) : (
               <div className="col-span-full text-center py-10 text-gray-500">
                 Aucun événement trouvé pour cette catégorie.
               </div>
