@@ -9,6 +9,7 @@ import OrganizerDashboard from "./pages/Organizer/Dashboard";
 import Profile from "./Profile";
 import ForgotPassword from "./ForgotPassword";
 import ResetPassword from "./ResetPassword";
+import Event from "./pages/Event";
 import { getAuthToken } from "./api/httpClient";
 import "./index.css";
 
@@ -48,6 +49,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/event/:id" element={<Event />} />
         <Route
           path="/profile"
           element={

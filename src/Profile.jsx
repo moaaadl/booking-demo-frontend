@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { getAuthToken, setAuthToken } from "./api/httpClient";
 import {
   changeMyPassword,
@@ -671,6 +672,7 @@ function Profile() {
           {isSaving ? "Enregistrement..." : "Enregistrer les modifications"}
         </button>
       </main>
+        <Footer />
       </div>
     </div>
   );
