@@ -29,9 +29,9 @@ const getRedirectPath = () => {
     const user = JSON.parse(localStorage.getItem("user") || "null");
     if (user?.role === "admin") return "/admin";
     if (user?.role === "organisateur") return "/organisateur";
-    return "/profile";
+    return "/";
   } catch {
-    return "/profile";
+    return "/";
   }
 };
 

@@ -64,7 +64,7 @@ const Login = () => {
       setToast({ type: "success", message: "Connexion réussie !" });
       
       const role = user?.role;
-      const redirectPath = role === 'admin' ? '/admin' : role === 'organisateur' ? '/organisateur' : '/profile';
+      const redirectPath = role === 'admin' ? '/admin' : role === 'organisateur' ? '/organisateur' : '/';
       setTimeout(() => navigate(redirectPath), 1000);
     } catch (err) {
       if (err.status === 401) {
