@@ -102,22 +102,12 @@ function Profile() {
       });
 
       if (cachedUser && Object.keys(cachedUser).length > 0) {
-        const cachedName =
-          cachedUser.name ||
-          cachedUser.nom ||
-          cachedUser.fullName ||
-          cachedUser.full_name ||
-          [cachedUser.firstName, cachedUser.lastName].filter(Boolean).join(" ");
+        const cachedName = cachedUser.name;
         setRawProfile(cachedUser);
         setForm({
           name: cachedName || "",
-          email: cachedUser.email || cachedUser.mail || "",
-          phone:
-            cachedUser.phone ||
-            cachedUser.telephone ||
-            cachedUser.numero ||
-            cachedUser.numero_telephone ||
-            "",
+          email: cachedUser.email || "",
+          phone: cachedUser.phone || "",
         });
         setAvatarUrl(getProfileImage(cachedUser));
       }
@@ -132,21 +122,11 @@ function Profile() {
       try {
         const profile = await getMyProfile();
         setRawProfile(profile);
-        const fullName =
-          profile.name ||
-          profile.nom ||
-          profile.fullName ||
-          profile.full_name ||
-          [profile.firstName, profile.lastName].filter(Boolean).join(" ");
+        const fullName = profile.name;
         setForm({
           name: fullName || "",
-          email: profile.email || profile.mail || "",
-          phone:
-            profile.phone ||
-            profile.telephone ||
-            profile.numero ||
-            profile.numero_telephone ||
-            "",
+          email: profile.email || "",
+          phone: profile.phone || "",
         });
         setAvatarUrl(getProfileImage(profile));
       } catch (error) {
@@ -207,14 +187,8 @@ function Profile() {
     try {
       const payload = {
         name: form.name,
-        nom: form.name,
-        full_name: form.name,
         email: form.email,
-        mail: form.email,
         phone: form.phone,
-        telephone: form.phone,
-        numero: form.phone,
-        numero_telephone: form.phone,
       };
 
       const updated = await updateMyProfile(payload);
@@ -334,14 +308,8 @@ function Profile() {
     try {
       const updated = await uploadMyProfilePhoto(selectedPhoto, {
         name: form.name,
-        nom: form.name,
-        full_name: form.name,
         email: form.email,
-        mail: form.email,
         phone: form.phone,
-        telephone: form.phone,
-        numero: form.phone,
-        numero_telephone: form.phone,
       });
 
       const refreshed = await getMyProfile().catch(() => updated);
@@ -412,7 +380,7 @@ function Profile() {
           </p>
           {rawProfile ? (
             <p className="text-xs text-slate-400 mt-1">
-              Connecté : {rawProfile.email || rawProfile.mail || rawProfile.name || "N/A"}
+              Connecté : {rawProfile.email || rawProfile.name || "N/A"}
             </p>
           ) : null}
         </div>
