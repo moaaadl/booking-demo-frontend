@@ -3,6 +3,17 @@ import { useParams, Link } from 'react-router-dom';
 import httpClient from '@/api/httpClient';
 import Navbar from '@/components/Navbar';
 import { Calendar, MapPin, Ticket, Navigation, ChevronRight, User } from 'lucide-react';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
+
+// Contournement du bug d'icône par défaut sous React-Leaflet
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
+});
 
 const EventDetails = () => {
   const { id } = useParams();
@@ -56,7 +67,11 @@ const EventDetails = () => {
   const imageUrl = eventData.cover_image;
   const categoryName = eventData.category;
   const location = eventData.venue;
-  const city = eventData.city;
+  const city = eventData.city || "Marseille";
+  const address = eventData.address || "2 Boulevard de la Libération";
+  const lat = eventData.lat || 43.2965;
+  const lng = eventData.lng || 5.3698;
+  const fullAddress = `${address}, ${city}`;
   const price = eventData.price;
   const capacity = `${parseFloat(eventData.remaining_seats)} restantes`;
   
@@ -120,31 +135,35 @@ const EventDetails = () => {
             
             <div className="flex justify-between items-end mb-5">
               <h2 className="text-2xl font-extrabold text-[#1a1a1a] tracking-tight">Emplacement</h2>
-              <button className="flex items-center text-[#0057FF] text-sm font-semibold hover:underline">
+              <a 
+                href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center text-[#0057FF] text-sm font-semibold hover:underline"
+              >
                 <Navigation className="w-4 h-4 mr-1.5" />
                 Obtenir l'itinéraire
-              </button>
+              </a>
             </div>
             
-            <div className="relative bg-gray-200 rounded-3xl overflow-hidden h-[300px] shadow-sm group cursor-pointer">
-              {/* Image d'une carte générique */}
-              <img 
-                src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=1600" 
-                alt="Carte de l'emplacement"
-                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500 grayscale group-hover:grayscale-0"
-              />
-              <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500"></div>
-              
-              {/* Pin central avec tooltip blanc comme sur la maquette */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 animate-bounce-slow">
-                <div className="bg-[#0057FF] text-white p-1.5 rounded-full">
-                  <MapPin className="w-4 h-4 fill-white text-[#0057FF]" />
-                </div>
-                <div className="pr-2">
-                  <p className="font-extrabold text-[#1a1a1a] text-sm leading-tight">{location}</p>
-                  <p className="text-[10px] text-gray-500 font-medium">New York, NY 10022</p>
-                </div>
-              </div>
+            <div className="relative bg-gray-200 rounded-3xl overflow-hidden h-[300px] shadow-sm z-0">
+              <MapContainer 
+                center={[lat, lng]} 
+                zoom={14} 
+                scrollWheelZoom={false} 
+                className="w-full h-full grayscale"
+              >
+                <TileLayer
+                  attribution='&copy; OpenStreetMap'
+                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                />
+                <Marker position={[lat, lng]}>
+                  <Popup>
+                    <div className="font-bold">{location || title}</div>
+                    <div className="text-xs text-gray-600">{fullAddress}</div>
+                  </Popup>
+                </Marker>
+              </MapContainer>
             </div>
           </div>
 
