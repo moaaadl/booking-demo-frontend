@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { getAuthToken, setAuthToken } from "./api/httpClient";
 import {
   changeMyPassword,
   getMyProfile,
   getProfileImage,
   updateMyProfile,
+  updateMyNotifications,
   uploadMyProfilePhoto,
 } from "./services/profileService";
 import { loginUser } from "./services/authService";
@@ -91,13 +93,8 @@ function Profile() {
 
     try {
       const cachedUser = JSON.parse(localStorage.getItem("user") || "{}");
-      const cachedNotifications = JSON.parse(
-        localStorage.getItem("profileNotificationPrefs") || "{}",
-      );
-
       setNotifications({
         ...DEFAULT_NOTIFICATIONS,
-        ...cachedNotifications,
       });
 
       if (cachedUser && Object.keys(cachedUser).length > 0) {
@@ -128,6 +125,10 @@ function Profile() {
           phone: profile.phone || "",
         });
         setAvatarUrl(getProfileImage(profile));
+        setNotifications({
+          ...DEFAULT_NOTIFICATIONS,
+          ...(profile.notifications || {}),
+        });
       } catch (error) {
         if (error?.status === 401) {
           setAuthToken("");
@@ -172,12 +173,16 @@ function Profile() {
     setPasswordForm((current) => ({ ...current, [name]: value }));
   };
 
-  const handleNotificationToggle = (key) => {
-    setNotifications((current) => {
-      const updated = { ...current, [key]: !current[key] };
-      localStorage.setItem("profileNotificationPrefs", JSON.stringify(updated));
-      return updated;
-    });
+  const handleNotificationToggle = async (key) => {
+    const updated = { ...notifications, [key]: !notifications[key] };
+    setNotifications(updated);
+    try {
+      await updateMyNotifications(updated);
+    } catch {
+      // Revert on failure
+      setNotifications(notifications);
+      setToast({ type: "error", message: "Impossible de mettre à jour les notifications." });
+    }
   };
 
   const saveProfile = async ({ showSuccessToast = true } = {}) => {
@@ -639,6 +644,7 @@ function Profile() {
           {isSaving ? "Enregistrement..." : "Enregistrer les modifications"}
         </button>
       </main>
+      <Footer />
       </div>
     </div>
   );

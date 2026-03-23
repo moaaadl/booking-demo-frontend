@@ -74,3 +74,12 @@ export const changeMyPassword = async ({ currentPassword, newPassword, confirmPa
     handleApiError(error);
   }
 };
+
+export const updateMyNotifications = async (notifications) => {
+  try {
+    const response = await api.put("/profile/notifications", notifications);
+    return response.data;
+  } catch (error) {
+    handleApiError(error);
+  }
+};
