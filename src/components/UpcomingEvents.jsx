@@ -57,10 +57,25 @@ const UpcomingEvents = () => {
     });
   };
 
-  const formatPrice = (priceString) => {
-    const price = parseFloat(priceString);
+  const formatPrice = (item) => {
+    const price = parseFloat(item.price);
     if (isNaN(price) || price === 0) return 'Gratuit';
-    return `${Math.round(price)} MAD`;
+    
+    if (!item.type || item.type === 'event' || item.type === 'événement') {
+      return `${Math.round(price)} MAD`;
+    } else {
+      const unit = item.price_unit || item.pricing_type || 'jour';
+      return `${Math.round(price)} MAD/${unit}`;
+    }
+  };
+
+  const getTypeLabel = (type) => {
+    if (!type) return 'ÉVÉNEMENT';
+    const t = type.toLowerCase();
+    if (t.includes('workspace') || t.includes('espace') || t === 'space') return 'ESPACE';
+    if (t.includes('studio') || t.includes('chambre')) return 'STUDIO';
+    if (t.includes('conference') || t.includes('conférence') || t === 'salle de conférence') return 'CONFÉRENCE';
+    return 'ÉVÉNEMENT';
   };
 
   const getPriceBadgeClasses = (priceString) => {
@@ -147,8 +162,8 @@ const UpcomingEvents = () => {
                       loading="lazy"
                     />
                     {/* Category Badge */}
-                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-md text-[10px] font-semibold tracking-wider text-gray-800 uppercase">
-                      {item.category || 'Événement'}
+                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wider text-gray-800 uppercase">
+                      {getTypeLabel(item.type || item.category)}
                     </div>
                   </div>
 
@@ -164,23 +179,36 @@ const UpcomingEvents = () => {
                           item.price
                         )}`}
                       >
-                        {formatPrice(item.price)}
+                        {formatPrice(item)}
                       </span>
                     </div>
 
                     {/* Date + City */}
                     <div className="mt-auto flex flex-col gap-1.5">
-                      {item.date && (
-                        <p className="text-[12px] text-gray-400 font-medium">
-                          📅 {formatDate(item.date)} • {item.venue || item.address}
-                        </p>
+                      {(!item.type || item.type === 'event' || item.type === 'événement') ? (
+                        <>
+                          {(item.date || item.start_date) && (
+                            <p className="text-[12px] text-gray-500 font-medium">
+                              📅 {formatDate(item.date || item.start_date)}
+                            </p>
+                          )}
+                          <div className="flex items-center text-gray-400">
+                            <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
+                            <span className="text-[12px] font-medium line-clamp-1">
+                              {item.venue || item.address || item.city || 'Maroc'}
+                            </span>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="flex items-center text-gray-400 mb-1">
+                            <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
+                            <span className="text-[12.5px] font-medium line-clamp-1">
+                              {item.city || item.address || 'Maroc'}
+                            </span>
+                          </div>
+                        </>
                       )}
-                      <div className="flex items-center text-gray-400">
-                        <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
-                        <span className="text-[12px] font-medium">
-                          {item.city}, Maroc
-                        </span>
-                      </div>
                     </div>
                   </div>
                 </Link>
