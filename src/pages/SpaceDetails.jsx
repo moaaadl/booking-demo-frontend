@@ -76,10 +76,10 @@ const SpaceDetails = () => {
   const total = subtotal + serviceFee;
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-sans">
+    <div className="h-screen bg-white flex flex-col font-sans overflow-hidden">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 mb-12">
+      <main className="flex-1 overflow-y-auto max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 mb-12">
         {/* Hero Section */}
         <section className="relative w-full h-[400px] md:h-[550px] rounded-3xl overflow-hidden shadow-sm mb-10">
           <img
@@ -223,23 +223,6 @@ const SpaceDetails = () => {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 border-t border-gray-100 mt-20">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex flex-col gap-2">
-            <h3 className="text-lg font-black text-gray-900 tracking-tighter">Eventify</h3>
-            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest leading-loose">
-              © 2024 EVENTIFY SPACE DISCOVERY. BUILT FOR PRECISION.
-            </p>
-          </div>
-          <div className="flex gap-8 text-[11px] font-bold text-gray-400 uppercase tracking-widest">
-            <a href="#" className="hover:text-blue-600 transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-blue-600 transition-colors">Terms of Service</a>
-            <a href="#" className="hover:text-blue-600 transition-colors">Host a Space</a>
-            <a href="#" className="hover:text-blue-600 transition-colors">Contact Support</a>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 };
