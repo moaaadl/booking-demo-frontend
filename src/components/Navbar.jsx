@@ -73,6 +73,7 @@ const Navbar = () => {
 
   const isActive = (path) => {
     if (path === '/') return location.pathname === '/';
+    if (path === '/bookings' && location.pathname.includes('/checkout')) return true;
     return location.pathname.startsWith(path);
   };
 
@@ -92,19 +93,30 @@ const Navbar = () => {
     }
   };
 
-  const navLinks = [
-    { label: 'Discover', path: '/discover' },
-    { label: 'Spaces', path: '/spaces' },
-    { label: 'Bookings', path: '/bookings' },
-    { label: 'Help', path: '/help' },
-  ];
+  const isSpaceContext = location.pathname.startsWith('/spaces') || 
+                         location.pathname.startsWith('/discover') ||
+                         location.pathname.startsWith('/bookings') ||
+                         location.pathname.startsWith('/reserve-space');
+
+  const navLinks = isSpaceContext 
+    ? [
+        { label: 'Discover', path: '/discover' },
+        { label: 'Spaces', path: '/spaces' },
+        { label: 'Bookings', path: '/bookings' },
+        { label: 'Help', path: '/help' },
+      ]
+    : [
+        { label: 'Accueil', path: '/' },
+        { label: 'Historique', path: '/historique' },
+        { label: 'Profil', path: '/profile' },
+      ];
 
   return (
     <nav className="w-full bg-white border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2 shrink-0">
-            <span className="text-xl font-bold tracking-tighter text-gray-900">
+            <span className={`text-xl font-bold tracking-tighter text-gray-900 ${!isSpaceContext ? 'italic' : ''}`}>
               Eventify
             </span>
           </Link>
@@ -121,9 +133,6 @@ const Navbar = () => {
                 }`}
               >
                 {label}
-                {isActive(path) && (
-                  <span className="absolute -bottom-[19px] left-0 right-0 h-[2.5px] bg-[#0088FF] rounded-full" />
-                )}
               </Link>
             ))}
           </div>

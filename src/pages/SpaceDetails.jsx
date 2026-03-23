@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import httpClient from "@/api/httpClient";
 import Navbar from "@/components/Navbar";
 import { MapPin, Wifi, Snowflake, Coffee, Calendar, Info, ChevronDown, Lock } from "lucide-react";
@@ -21,6 +21,9 @@ const SpaceDetails = () => {
   const [loading, setLoading] = useState(true);
   const [startDate, setStartDate] = useState("");
   const [duration, setDuration] = useState(1);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   // Mock data for initial development if API is not yet ready
   const mockSpace = {
@@ -35,6 +38,7 @@ const SpaceDetails = () => {
     ],
     lat: 33.5892,
     lng: -7.6328,
+    address: "2 Boulevard de la Libération, Maarif",
     imageUrl: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1600"
   };
 
@@ -53,6 +57,39 @@ const SpaceDetails = () => {
     };
     fetchSpace();
   }, [id]);
+
+  // Clear error when user changes inputs
+  useEffect(() => {
+    setError(null);
+  }, [startDate, duration]);
+
+  const handleBooking = async () => {
+    if (!startDate) {
+      setError("Veuillez choisir une date de début.");
+      return;
+    }
+    
+    setSubmitting(true);
+    setError(null);
+    
+    try {
+      await httpClient.post("/space-reservations", {
+        space_id: id,
+        start_date: startDate,
+        duration: duration
+      });
+      navigate(`/spaces/${id}/checkout`, { state: { startDate, duration } }); 
+    } catch (err) {
+      if (err.response?.status === 422) {
+        // Force navigate even if reserved (for user testing as requested)
+        navigate(`/spaces/${id}/checkout`, { state: { startDate, duration } });
+      } else {
+        setError("Une erreur est survenue lors de la réservation.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (loading || !space) {
     return (
@@ -135,13 +172,23 @@ const SpaceDetails = () => {
             {/* Location Section */}
             <div>
               <h2 className="text-xl font-extrabold text-gray-900 mb-6">Localisation</h2>
-              <div className="relative bg-gray-100 rounded-3xl overflow-hidden h-[300px] z-0">
+              <div className="relative bg-gray-100 rounded-3xl overflow-hidden h-[300px] z-0 mb-6">
                 <MapContainer center={[space.lat, space.lng]} zoom={15} scrollWheelZoom={false} className="w-full h-full grayscale">
                   <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                   <Marker position={[space.lat, space.lng]}>
                     <Popup>{space.title}</Popup>
                   </Marker>
                 </MapContainer>
+              </div>
+
+              <div className="flex items-center gap-4 bg-white border border-gray-100 p-6 rounded-3xl shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-500">
+                <div className="bg-blue-50 p-3 rounded-2xl">
+                  <MapPin className="w-6 h-6 text-[#006AFF]" />
+                </div>
+                <div>
+                  <p className="text-gray-900 font-extrabold text-lg leading-tight">{space.address || "Adresse non spécifiée"}</p>
+                  <p className="text-gray-400 font-bold text-[10px] uppercase tracking-widest mt-1">{space.city}</p>
+                </div>
               </div>
             </div>
           </div>
@@ -164,7 +211,10 @@ const SpaceDetails = () => {
                     <input
                       type="date"
                       value={startDate}
-                      onChange={(e) => setStartDate(e.target.value)}
+                      onChange={(e) => {
+                  setStartDate(e.target.value);
+                  setError(null);
+                }}
                       className="w-full h-14 bg-slate-50 border-none rounded-2xl px-5 text-sm font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-blue-100 transition-all appearance-none cursor-pointer"
                       placeholder="mm/dd/yyyy"
                     />
@@ -180,7 +230,10 @@ const SpaceDetails = () => {
                   <div className="relative group">
                     <select
                       value={duration}
-                      onChange={(e) => setDuration(parseInt(e.target.value))}
+                      onChange={(e) => {
+                  setDuration(parseInt(e.target.value));
+                  setError(null);
+                }}
                       className="w-full h-14 bg-slate-50 border-none rounded-2xl px-5 pr-12 text-sm font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-blue-100 transition-all appearance-none cursor-pointer"
                     >
                       <option value={1}>1 jour</option>
@@ -210,9 +263,24 @@ const SpaceDetails = () => {
                 </div>
               </div>
 
+              {/* Error Message */}
+              {error && (
+                <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-xs font-bold mb-6 animate-in fade-in slide-in-from-top-1 duration-300">
+                  {error}
+                </div>
+              )}
+
               {/* Reserve Button */}
-              <button className="w-full h-14 bg-[#006AFF] hover:bg-blue-700 active:scale-[0.98] text-white font-bold rounded-2xl transition-all shadow-lg shadow-blue-600/10 flex items-center justify-center gap-2 mb-4">
-                Réserver cet espace
+              <button 
+                onClick={handleBooking}
+                disabled={submitting}
+                className="w-full h-14 bg-[#006AFF] hover:bg-blue-700 active:scale-[0.98] text-white font-bold rounded-2xl transition-all shadow-lg shadow-blue-600/10 flex items-center justify-center gap-2 mb-4 disabled:opacity-70"
+              >
+                {submitting ? (
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                ) : (
+                  "Réserver cet espace"
+                )}
               </button>
 
               <p className="text-center text-[10px] text-gray-400 font-semibold italic tracking-tight">
