@@ -6,7 +6,7 @@ import Home from "./pages/Home";
 import EventDetails from "./pages/EventDetails"; // Import ajouté
 import SpaceDetails from "./pages/SpaceDetails";
 import SpaceCheckout from "./pages/SpaceCheckout";
-import ReservationPage from "./pages/ReservationPage";
+import EventCheckout from "./pages/EventCheckout";
 import GoogleCallback from "./pages/Auth/GoogleCallback";
 import AdminDashboard from "./pages/Admin/Dashboard";
 import OrganizerDashboard from "./pages/Organizer/Dashboard";
@@ -52,6 +52,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/explore" element={<Home />} />
         <Route path="/events/:id" element={<EventDetails />} />
         <Route path="/spaces/:id" element={<SpaceDetails />} />
         <Route
@@ -63,10 +64,10 @@ function App() {
           }
         />
         <Route
-          path="/events/:id/reserve"
+          path="/events/:id/checkout"
           element={
             <ProtectedRoute>
-              <ReservationPage />
+              <EventCheckout />
             </ProtectedRoute>
           }
         />
