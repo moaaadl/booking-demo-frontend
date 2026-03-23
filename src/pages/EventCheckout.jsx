@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import { Ticket, Wallet, Landmark, CreditCard, ArrowRight, Lock, Minus, Plus, CalendarDays, MapPin, CheckCircle2 } from 'lucide-react';
 
 const CheckIcon = () => (
@@ -16,7 +17,7 @@ const XIcon = () => (
   </svg>
 );
 
-const ReservationPage = () => {
+const EventCheckout = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   
@@ -199,8 +200,8 @@ const ReservationPage = () => {
         </div>
       )}
       
-      <main className="flex-1 overflow-y-auto w-full">
-        <div className="max-w-[1100px] mx-auto px-4 md:px-8 pt-12 md:pt-16 pb-24">
+      <main className="flex-1 overflow-y-auto w-full flex flex-col">
+        <div className="flex-1 max-w-[1100px] mx-auto w-full px-4 md:px-8 pt-12 md:pt-16 pb-24">
         
         <div className="mb-10 md:mb-14">
           <h1 className="text-4xl md:text-5xl font-extrabold text-[#111111] tracking-tight mb-3">
@@ -442,6 +443,7 @@ const ReservationPage = () => {
           </div>
         </div>
         </div>
+        <Footer />
       </main>
 
       {/* Modal Confirmation */}
@@ -570,4 +572,4 @@ const ReservationPage = () => {
   );
 };
 
-export default ReservationPage;
+export default EventCheckout;
