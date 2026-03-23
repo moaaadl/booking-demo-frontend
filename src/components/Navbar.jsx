@@ -93,23 +93,10 @@ const Navbar = () => {
     }
   };
 
-  const isSpaceContext = location.pathname.startsWith('/spaces') || 
-                         location.pathname.startsWith('/discover') ||
-                         location.pathname.startsWith('/bookings') ||
-                         location.pathname.startsWith('/reserve-space');
-
-  const navLinks = isSpaceContext 
-    ? [
-        { label: 'Discover', path: '/discover' },
-        { label: 'Spaces', path: '/spaces' },
-        { label: 'Bookings', path: '/bookings' },
-        { label: 'Help', path: '/help' },
-      ]
-    : [
-        { label: 'Accueil', path: '/' },
-        { label: 'Historique', path: '/historique' },
-        { label: 'Profil', path: '/profile' },
-      ];
+  const navLinks = [
+    { label: 'Accueil', path: '/' },
+    { label: 'Mes Réservations', path: '/historique' },
+  ];
 
   return (
     <nav className="w-full bg-white border-b border-gray-100">
