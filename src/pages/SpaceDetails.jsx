@@ -28,6 +28,8 @@ const XIcon = () => (
     <path d="M18 6L6 18M6 6l12 12" />
   </svg>
 );
+
+
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
@@ -150,16 +152,9 @@ const SpaceDetails = () => {
         state: { reservationId, startDate, duration },
       });
     } catch (err) {
-      if (err.response?.status === 422) {
-        // Force navigate even if reserved (for user testing as requested)
-        navigate(`/spaces/${id}/checkout`, { state: { startDate, duration } });
-      } else {
-        const msg =
-          err.response?.data?.message ||
-          "Une erreur est survenue lors de la réservation.";
-        setError(msg);
-        setToast({ type: "error", message: msg });
-      }
+      const msg = err.response?.data?.message || err.response?.data?.error || "Une erreur est survenue lors de la réservation.";
+      setError(msg);
+      setToast({ type: "error", message: msg });
     } finally {
       setSubmitting(false);
     }
@@ -325,13 +320,13 @@ const SpaceDetails = () => {
                         min={getTodayDate()}
                         onChange={(e) => {
                           const selected = e.target.value;
-                          if (bookedDates.includes(selected)) {
-                            setError("Cette date est déjà réservée.");
-                            setStartDate("");
-                          } else {
-                            setStartDate(selected);
-                            setError(null);
+                          const today = getTodayDate();
+                          if (selected < today || bookedDates.includes(selected)) {
+                            setToast({ type: "error", message: "Cette date n'est pas disponible" });
+                            return;
                           }
+                          setStartDate(selected);
+                          setError(null);
                         }}
                         className="w-full h-14 bg-slate-50 border-none rounded-2xl px-5 text-sm font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-blue-100 transition-all appearance-none cursor-pointer"
                         placeholder="mm/dd/yyyy"
@@ -394,12 +389,6 @@ const SpaceDetails = () => {
                   </div>
                 </div>
 
-                {/* Error Message */}
-                {error && (
-                  <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-xs font-bold mb-6 animate-in fade-in slide-in-from-top-1 duration-300">
-                    {error}
-                  </div>
-                )}
 
                 {/* Reserve Button */}
                 <button
