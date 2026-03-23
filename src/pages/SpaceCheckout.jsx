@@ -70,7 +70,6 @@ const SpaceCheckout = () => {
     const timer = setTimeout(() => setToast(null), 2800);
     return () => clearTimeout(timer);
   }, [toast]);
-
   useEffect(() => {
     if (!reservationId) {
       setToast({ type: "error", message: "Veuillez recommencer depuis la page de l'espace" });
