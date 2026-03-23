@@ -4,6 +4,7 @@ import Login from "./pages/Auth/Login";
 import Register from "./pages/Auth/Register";
 import Home from "./pages/Home";
 import EventDetails from "./pages/EventDetails"; // Import ajouté
+import ReservationPage from "./pages/ReservationPage";
 import GoogleCallback from "./pages/Auth/GoogleCallback";
 import AdminDashboard from "./pages/Admin/Dashboard";
 import OrganizerDashboard from "./pages/Organizer/Dashboard";
@@ -50,6 +51,14 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/events/:id" element={<EventDetails />} />
+        <Route
+          path="/events/:id/reserve"
+          element={
+            <ProtectedRoute>
+              <ReservationPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/profile"
           element={
