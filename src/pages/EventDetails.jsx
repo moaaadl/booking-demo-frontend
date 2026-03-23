@@ -219,10 +219,10 @@ const EventDetails = () => {
                 </div>
 
                 {/* Bouton */}
-                <button className="w-full bg-[#0057FF] hover:bg-[#004BE6] text-white font-bold py-4 px-6 rounded-2xl transition-all shadow-[0_8px_20px_-6px_rgba(0,87,255,0.4)] hover:shadow-[0_12px_24px_-6px_rgba(0,87,255,0.5)] active:scale-[0.98] flex items-center justify-center group">
+                <Link to={`/events/${id}/reserve`} className="w-full bg-[#0057FF] hover:bg-[#004BE6] text-white font-bold py-4 px-6 rounded-2xl transition-all shadow-[0_8px_20px_-6px_rgba(0,87,255,0.4)] hover:shadow-[0_12px_24px_-6px_rgba(0,87,255,0.5)] active:scale-[0.98] flex items-center justify-center group">
                   Réserver des billets
                   <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-                </button>
+                </Link>
 
                 {/* Info */}
                 <p className="text-center text-[9px] text-gray-400 font-bold uppercase mt-5 tracking-widest">
