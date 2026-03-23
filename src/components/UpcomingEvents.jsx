@@ -1,35 +1,59 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, MapPin } from 'lucide-react';
+import { MapPin, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 
+const FILTER_TABS = [
+  'Tous',
+  'Événements',
+  'Espaces de travail',
+  'Chambres & Studios',
+  'Salles de conférence',
+];
+
 const UpcomingEvents = () => {
-  const [events, setEvents] = useState([]);
+  const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const [activeFilter, setActiveFilter] = useState('Tous');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+
+  const fetchItems = async (page = 1, append = false) => {
+    try {
+      if (page === 1) setLoading(true);
+      else setLoadingMore(true);
+
+      const response = await axios.get(`http://127.0.0.1:8000/api/discover?page=${page}`);
+      const newItems = response.data.data || [];
+
+      setItems((prev) => (append ? [...prev, ...newItems] : newItems));
+      setCurrentPage(response.data.meta?.current_page || 1);
+      setLastPage(response.data.meta?.last_page || 1);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+      setLoadingMore(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchEvents = async () => {
-      try {
-        const response = await axios.get('http://127.0.0.1:8000/api/events');
-        setEvents(response.data.data || []);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEvents();
+    fetchItems(1);
   }, []);
+
+  const handleLoadMore = () => {
+    if (currentPage < lastPage) {
+      fetchItems(currentPage + 1, true);
+    }
+  };
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('fr-FR', {
       day: '2-digit',
       month: 'long',
-      year: 'numeric',
     });
   };
 
@@ -39,111 +63,166 @@ const UpcomingEvents = () => {
     return `${Math.round(price)} MAD`;
   };
 
-  // Generate unique categories for filters
-  const dynamicFilters = ['Tous', ...new Set(events.map(e => e.category).filter(Boolean))];
-
-  // Filter events
-  const filteredEvents = activeFilter === 'Tous'
-    ? events
-    : events.filter(e => e.category === activeFilter);
+  const getPriceBadgeClasses = (priceString) => {
+    const price = parseFloat(priceString);
+    if (isNaN(price) || price === 0) {
+      return 'bg-emerald-50 text-emerald-700';
+    }
+    return 'bg-blue-50 text-blue-700';
+  };
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Header */}
-      <div className="mb-10">
-        <p className="text-blue-600 font-bold text-sm tracking-wider uppercase mb-2">
-          MAROC - PRINTEMPS 2026
-        </p>
-        <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
-          Événements à venir
-        </h2>
-        <p className="text-lg text-gray-500">
-          Découvrez ce qui se passe autour de vous.
+      <div className="mb-8">
+        <h1 className="text-3xl md:text-[2.5rem] font-extrabold text-gray-900 leading-tight tracking-tight mb-3">
+          Découvrez des événements et des espaces
+        </h1>
+        <p className="text-[15px] text-gray-400">
+          Réservez votre prochain moment ou votre prochain espace de travail.
         </p>
       </div>
 
+      {/* Filter Tabs */}
+      <div className="flex items-center justify-between mb-10 border-b border-gray-100">
+        <div className="flex items-center gap-0 -mb-px overflow-x-auto">
+          {FILTER_TABS.map((tab) => (
+            <button
+              key={tab}
+              onClick={() => setActiveFilter(tab)}
+              className={`relative whitespace-nowrap px-4 py-3 text-[13px] font-medium transition-colors duration-200 ${
+                activeFilter === tab
+                  ? 'text-gray-900'
+                  : 'text-gray-400 hover:text-gray-600'
+              }`}
+            >
+              {tab}
+              {activeFilter === tab && (
+                <span className="absolute bottom-0 left-4 right-4 h-[2px] bg-gray-900 rounded-full" />
+              )}
+            </button>
+          ))}
+        </div>
+
+        <button className="flex items-center gap-2 px-4 py-2 text-[13px] font-medium text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-lg transition-colors duration-200 shrink-0 ml-4">
+          <SlidersHorizontal className="w-4 h-4" />
+          Filtres
+        </button>
+      </div>
+
+      {/* Loading State */}
       {loading && (
-        <div className="flex justify-center items-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-black"></div>
+        <div className="flex justify-center items-center py-24">
+          <div className="animate-spin rounded-full h-10 w-10 border-[3px] border-gray-200 border-t-gray-900"></div>
         </div>
       )}
 
+      {/* Error State */}
       {error && (
-        <div className="bg-red-50 text-red-600 p-4 rounded-xl mb-8">
+        <div className="bg-red-50 text-red-600 p-4 rounded-xl mb-8 text-sm">
           {error}
         </div>
       )}
 
+      {/* Cards Grid */}
       {!loading && !error && (
         <>
-          {/* Filters */}
-          <div className="flex flex-wrap gap-3 mb-12">
-            {dynamicFilters.map((filter) => (
-              <button
-                key={filter}
-                onClick={() => setActiveFilter(filter)}
-                className={`px-6 py-2.5 rounded-full text-sm font-medium transition-colors ${
-                  activeFilter === filter
-                    ? 'bg-black text-white hover:bg-black/90'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                {filter}
-              </button>
-            ))}
-          </div>
-
-          {/* Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredEvents.length > 0 ? (
-              filteredEvents.map((event) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {items.length > 0 ? (
+              items.map((item) => (
                 <Link
-                  key={event.id}
-                  to={`/events/${event.id}`}
-                  className="group rounded-2xl border border-gray-100 bg-white overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer block"
+                  key={item.id}
+                  to={`/events/${item.id}`}
+                  className="group rounded-xl bg-white overflow-hidden hover:shadow-lg transition-all duration-300 flex flex-col cursor-pointer border border-gray-100/80"
                 >
-                  {/* Image Container */}
-                  <div className="relative h-64 overflow-hidden">
+                  {/* Image */}
+                  <div className="relative h-52 overflow-hidden bg-gray-100">
                     <img
-                      src={event.cover_image || 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=800'}
-                      alt={event.title}
+                      src={
+                        item.cover_image ||
+                        'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=800'
+                      }
+                      alt={item.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
                     />
-                    <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold tracking-wider text-gray-900 uppercase">
-                      {event.category || 'Inconnue'}
+                    {/* Category Badge */}
+                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-md text-[10px] font-semibold tracking-wider text-gray-800 uppercase">
+                      {item.category || 'Événement'}
                     </div>
                   </div>
 
-                  {/* Content Container */}
-                  <div className="p-6 flex flex-col flex-1">
-                    <h3 className="text-xl font-bold text-gray-900 mb-4 line-clamp-2">
-                      {event.title}
-                    </h3>
-                    
-                    <div className="mt-auto flex flex-col gap-2.5">
-                      <div className="flex items-center text-gray-600">
-                        <Calendar className="w-4 h-4 mr-2.5 flex-shrink-0 text-gray-400" />
-                        <span className="text-sm font-medium">{formatDate(event.date)}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center text-gray-600">
-                          <MapPin className="w-4 h-4 mr-2.5 flex-shrink-0 text-gray-400" />
-                          <span className="text-sm font-medium">{event.city}</span>
-                        </div>
-                        <div className="bg-blue-50 text-blue-700 px-4 py-1.5 rounded-full text-sm font-bold">
-                          {formatPrice(event.price)}
-                        </div>
+                  {/* Content */}
+                  <div className="p-4 flex flex-col flex-1">
+                    {/* Title + Price Row */}
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <h3 className="text-[15px] font-bold text-gray-900 line-clamp-2 leading-snug flex-1">
+                        {item.title}
+                      </h3>
+                      <span
+                        className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold whitespace-nowrap ${getPriceBadgeClasses(
+                          item.price
+                        )}`}
+                      >
+                        {formatPrice(item.price)}
+                      </span>
+                    </div>
+
+                    {/* Date + City */}
+                    <div className="mt-auto flex flex-col gap-1.5">
+                      {item.date && (
+                        <p className="text-[12px] text-gray-400 font-medium">
+                          📅 {formatDate(item.date)} • {item.venue || item.address}
+                        </p>
+                      )}
+                      <div className="flex items-center text-gray-400">
+                        <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
+                        <span className="text-[12px] font-medium">
+                          {item.city}, Maroc
+                        </span>
                       </div>
                     </div>
                   </div>
                 </Link>
               ))
-             ) : (
-              <div className="col-span-full text-center py-10 text-gray-500">
-                Aucun événement trouvé pour cette catégorie.
+            ) : (
+              <div className="col-span-full text-center py-16 text-gray-400 text-sm">
+                Aucun résultat trouvé.
               </div>
             )}
           </div>
+
+          {/* Load More Button */}
+          {currentPage < lastPage && (
+            <div className="flex justify-center mt-12">
+              <button
+                onClick={handleLoadMore}
+                disabled={loadingMore}
+                className="px-8 py-3 border border-gray-200 rounded-full text-[13px] font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loadingMore ? (
+                  <span className="flex items-center gap-2">
+                    <span className="animate-spin rounded-full h-4 w-4 border-2 border-gray-300 border-t-gray-700"></span>
+                    Chargement...
+                  </span>
+                ) : (
+                  'Afficher plus de résultats'
+                )}
+              </button>
+            </div>
+          )}
+
+          {/* Always show button when single page, but disabled style */}
+          {currentPage >= lastPage && items.length > 0 && (
+            <div className="flex justify-center mt-12">
+              <button
+                disabled
+                className="px-8 py-3 border border-gray-200 rounded-full text-[13px] font-medium text-gray-300 cursor-default"
+              >
+                Afficher plus de résultats
+              </button>
+            </div>
+          )}
         </>
       )}
     </section>

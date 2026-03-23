@@ -91,8 +91,7 @@ const Navbar = () => {
 
   const navLinks = [
     { label: 'Accueil', path: '/' },
-    { label: 'Historique', path: '/historique' },
-    { label: 'Profil', path: '/profile' },
+    { label: 'Mes Réservations', path: '/historique' },
   ];
 
   return (
