@@ -12,6 +12,7 @@ import {
   Info,
   ChevronDown,
   Lock,
+  Navigation,
 } from "lucide-react";
 
 const XIcon = () => (
@@ -262,9 +263,18 @@ const SpaceDetails = () => {
 
               {/* Location Section */}
               <div>
-                <h2 className="text-xl font-extrabold text-gray-900 mb-6">
-                  Localisation
-                </h2>
+                <div className="flex justify-between items-end mb-6">
+                  <h2 className="text-xl font-extrabold text-gray-900">Emplacement</h2>
+                  <a 
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${space.lat},${space.lng}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center text-[#006AFF] text-sm font-semibold hover:underline"
+                  >
+                    <Navigation className="w-4 h-4 mr-1.5" />
+                    Obtenir l'itinéraire
+                  </a>
+                </div>
                 <div className="relative bg-gray-100 rounded-3xl overflow-hidden h-[300px] z-0 mb-6">
                   <MapContainer
                     center={[space.lat, space.lng]}
