@@ -7,8 +7,10 @@ const Home = () => {
   return (
     <div className="h-screen bg-white flex flex-col overflow-hidden">
       <Navbar />
-      <main className="flex-1 overflow-y-auto">
-        <UpcomingEvents />
+      <main className="flex-1 overflow-y-auto w-full flex flex-col">
+        <div className="flex-1">
+          <UpcomingEvents />
+        </div>
         <Footer />
       </main>
     </div>

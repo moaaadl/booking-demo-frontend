@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import api from '@/lib/api';
-import { getProfileImage, getMyProfile } from '@/services/profileService';
-import { setAuthToken, getAuthToken } from '@/api/httpClient';
+import React, { useState, useEffect, useRef } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import api from "@/lib/api";
+import { getProfileImage, getMyProfile } from "@/services/profileService";
+import { setAuthToken, getAuthToken } from "@/api/httpClient";
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -12,7 +12,7 @@ const Navbar = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [user, setUser] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('user') || 'null');
+      return JSON.parse(localStorage.getItem("user") || "null");
     } catch {
       return null;
     }
@@ -29,21 +29,21 @@ const Navbar = () => {
         .then((profile) => {
           if (profile && Object.keys(profile).length > 0) {
             setUser(profile);
-            localStorage.setItem('user', JSON.stringify(profile));
+            localStorage.setItem("user", JSON.stringify(profile));
           }
         })
         .catch(() => {});
     } else {
       setUser(null);
     }
-    
+
     setIsDropdownOpen(false); // Close dropdown when navigation changes
   }, [location]);
 
   useEffect(() => {
     const handleProfileUpdate = () => {
       try {
-        const freshUser = JSON.parse(localStorage.getItem('user') || 'null');
+        const freshUser = JSON.parse(localStorage.getItem("user") || "null");
         if (freshUser) setUser(freshUser);
       } catch {
         // ignore
@@ -51,15 +51,19 @@ const Navbar = () => {
     };
 
     window.addEventListener("profileUpdated", handleProfileUpdate);
-    return () => window.removeEventListener("profileUpdated", handleProfileUpdate);
+    return () =>
+      window.removeEventListener("profileUpdated", handleProfileUpdate);
   }, []);
 
   // Ensure we don't accidentally treat the string "null" as a valid URL
   const rawAvatarUrl = user ? getProfileImage(user) : null;
-  const avatarUrl = (rawAvatarUrl && rawAvatarUrl !== 'null') ? rawAvatarUrl : null;
-  const userName = user?.name || user?.email || 'U';
-  
-  const finalAvatar = avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=2A8BE7&color=fff&bold=true`;
+  const avatarUrl =
+    rawAvatarUrl && rawAvatarUrl !== "null" ? rawAvatarUrl : null;
+  const userName = user?.name || user?.email || "U";
+
+  const finalAvatar =
+    avatarUrl ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=2A8BE7&color=fff&bold=true`;
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -72,32 +76,42 @@ const Navbar = () => {
   }, []);
 
   const isActive = (path) => {
-    if (path === '/') return location.pathname === '/';
-    if (path === '/bookings' && location.pathname.includes('/checkout')) return true;
+    if (path === "/") return location.pathname === "/";
+    if (path === "/explore")
+      return (
+        location.pathname.startsWith("/events") ||
+        location.pathname.startsWith("/spaces") ||
+        location.pathname === "/explore"
+      );
+    if (path === "/bookings" && location.pathname.includes("/checkout"))
+      return true;
     return location.pathname.startsWith(path);
   };
 
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
-      await api.post('/logout');
+      await api.post("/logout");
     } catch (err) {
-      console.error('Logout error:', err);
+      console.error("Logout error:", err);
     } finally {
-      setAuthToken('');
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
+      setAuthToken("");
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
       setIsLoggedIn(false);
       setLoggingOut(false);
-      navigate('/login');
+      navigate("/login");
     }
   };
 
-  const isSpaceContext = location.pathname.startsWith('/spaces');
+  const isDetailsPage =
+    location.pathname.startsWith("/events/") ||
+    location.pathname.startsWith("/spaces/");
 
   const navLinks = [
-    { label: 'Accueil', path: '/' },
-    { label: 'Mes Réservations', path: '/historique' },
+    { label: "Accueil", path: "/" },
+    ...(isDetailsPage ? [{ label: "Événements & Espaces", path: "/explore" }] : []),
+    { label: "Mes Réservations", path: "/historique" },
   ];
 
   return (
@@ -105,20 +119,20 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link to="/" className="flex items-center gap-2 shrink-0">
-            <span className={`text-xl font-bold tracking-tighter text-gray-900 ${!isSpaceContext ? 'italic' : ''}`}>
+            <span className="text-xl font-bold tracking-tighter text-gray-900 italic">
               Eventify
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center flex-1 ml-12 gap-8">
+          <div className="hidden md:flex items-center justify-center flex-1 gap-8 px-4">
             {navLinks.map(({ label, path }) => (
               <Link
                 key={path}
                 to={path}
                 className={`text-[13px] font-medium transition-colors duration-200 relative py-1 ${
                   isActive(path)
-                    ? 'text-slate-900'
-                    : 'text-gray-400 hover:text-slate-700'
+                    ? "text-slate-900"
+                    : "text-gray-400 hover:text-slate-700"
                 }`}
               >
                 {label}
@@ -128,7 +142,16 @@ const Navbar = () => {
 
           <div className="flex items-center gap-4">
             <button className="text-gray-400 hover:text-slate-700 transition-colors duration-200 p-1.5 relative">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                 <path d="M13.73 21a2 2 0 0 1-3.46 0" />
               </svg>
@@ -141,10 +164,10 @@ const Navbar = () => {
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   className="flex items-center justify-center w-9 h-9 rounded-full bg-slate-50 border border-slate-100 transition-all duration-200 overflow-hidden shadow-sm shrink-0"
                 >
-                  <img 
-                    src={finalAvatar} 
-                    alt="Profil" 
-                    className="w-full h-full object-cover" 
+                  <img
+                    src={finalAvatar}
+                    alt="Profil"
+                    className="w-full h-full object-cover"
                     onError={(e) => {
                       // Fallback if the image URL is broken
                       e.target.onerror = null;
@@ -160,15 +183,24 @@ const Navbar = () => {
                       onClick={() => setIsDropdownOpen(false)}
                       className="w-full text-left px-4 py-2.5 text-[13px] font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
                       </svg>
                       Mon profil
                     </Link>
-                    
+
                     <div className="h-px bg-slate-100 my-1 mx-3" />
-                    
+
                     <button
                       onClick={() => {
                         setIsDropdownOpen(false);
@@ -177,12 +209,21 @@ const Navbar = () => {
                       disabled={loggingOut}
                       className="w-full text-left px-4 py-2.5 text-[13px] font-medium text-red-500 hover:bg-red-50 flex items-center gap-2.5 transition-colors disabled:opacity-50"
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                        <polyline points="16 17 21 12 16 7"/>
-                        <line x1="21" y1="12" x2="9" y2="12"/>
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
                       </svg>
-                      {loggingOut ? 'Déconnexion...' : 'Déconnexion'}
+                      {loggingOut ? "Déconnexion..." : "Déconnexion"}
                     </button>
                   </div>
                 )}
@@ -192,9 +233,18 @@ const Navbar = () => {
                 to="/login"
                 className="flex items-center gap-2 text-[13px] font-medium text-[#0088FF] hover:text-[#0066CC] transition-colors duration-200"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                  <circle cx="12" cy="7" r="4"/>
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
                 </svg>
                 Connexion
               </Link>

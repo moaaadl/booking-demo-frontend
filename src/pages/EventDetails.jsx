@@ -4,6 +4,12 @@ import httpClient from '@/api/httpClient';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { Calendar, MapPin, Ticket, Navigation, ChevronRight, User } from 'lucide-react';
+
+const XIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M18 6L6 18M6 6l12 12" />
+  </svg>
+);
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
@@ -21,6 +27,13 @@ const EventDetails = () => {
   const [eventData, setEventData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 2800);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   useEffect(() => {
     const fetchEvent = async () => {
@@ -30,7 +43,9 @@ const EventDetails = () => {
         setEventData(data);
       } catch (err) {
         console.error("Erreur", err);
-        setError("Impossible de charger les détails de l'événement.");
+        const msg = "Impossible de charger les détails de l'événement.";
+        setError(msg);
+        setToast({ type: "error", message: msg });
       } finally {
         setLoading(false);
       }
@@ -89,7 +104,19 @@ const EventDetails = () => {
     <div className="h-screen bg-white flex flex-col font-sans overflow-hidden">
       <Navbar />
 
-      <main className="flex-1 overflow-y-auto pb-24">
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          className="fixed right-7 top-24 bg-[#1d1d1f] text-white px-5 py-3.5 rounded-xl text-[13px] font-medium flex items-center gap-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.2)] z-[9999]"
+          style={{ animation: "slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1)" }}
+        >
+          <XIcon />
+          {toast.message}
+        </div>
+      )}
+
+      <main className="flex-1 overflow-y-auto flex flex-col">
+        <div className="flex-1 pb-24">
         {/* Section Hero (Bannière Dynamique) */}
         <section className="relative w-full max-w-[1280px] mx-auto h-[450px] sm:h-[500px] lg:h-[550px] rounded-b-none sm:rounded-3xl overflow-hidden sm:mt-4 shadow-sm">
           <img
@@ -220,7 +247,7 @@ const EventDetails = () => {
                 </div>
 
                 {/* Bouton */}
-                <Link to={`/events/${id}/reserve`} className="w-full bg-[#0057FF] hover:bg-[#004BE6] text-white font-bold py-4 px-6 rounded-2xl transition-all shadow-[0_8px_20px_-6px_rgba(0,87,255,0.4)] hover:shadow-[0_12px_24px_-6px_rgba(0,87,255,0.5)] active:scale-[0.98] flex items-center justify-center group">
+                <Link to={`/events/${id}/checkout`} className="w-full bg-[#0057FF] hover:bg-[#004BE6] text-white font-bold py-4 px-6 rounded-2xl transition-all shadow-[0_8px_20px_-6px_rgba(0,87,255,0.4)] hover:shadow-[0_12px_24px_-6px_rgba(0,87,255,0.5)] active:scale-[0.98] flex items-center justify-center group">
                   Réserver des billets
                   <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Link>
@@ -251,6 +278,7 @@ const EventDetails = () => {
           </div>
 
         </section>
+        </div>
         <Footer />
       </main>
     </div>
