@@ -32,7 +32,7 @@ const Navbar = () => {
             localStorage.setItem("user", JSON.stringify(profile));
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     } else {
       setUser(null);
     }
@@ -111,7 +111,7 @@ const Navbar = () => {
   const navLinks = [
     { label: "Accueil", path: "/" },
     ...(isDetailsPage ? [{ label: "Événements & Espaces", path: "/explore" }] : []),
-    { label: "Mes Réservations", path: "/historique" },
+    { label: "Mes Réservations", path: "/mes-reservations" },
   ];
 
   return (
@@ -124,18 +124,20 @@ const Navbar = () => {
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center justify-center flex-1 gap-8 px-4">
+          <div className="hidden md:flex items-center justify-center flex-1 gap-8 px-4 h-full">
             {navLinks.map(({ label, path }) => (
               <Link
                 key={path}
                 to={path}
-                className={`text-[13px] font-medium transition-colors duration-200 relative py-1 ${
-                  isActive(path)
-                    ? "text-slate-900"
-                    : "text-gray-400 hover:text-slate-700"
-                }`}
+                className={`text-[14px] font-medium transition-colors duration-200 relative h-full flex items-center ${isActive(path)
+                    ? "text-[#0066CC]"
+                    : "text-gray-400 hover:text-gray-700"
+                  }`}
               >
                 {label}
+                {isActive(path) && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#0066CC] rounded-t-sm" />
+                )}
               </Link>
             ))}
           </div>

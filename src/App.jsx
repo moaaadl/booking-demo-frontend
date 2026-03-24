@@ -11,6 +11,7 @@ import GoogleCallback from "./pages/Auth/GoogleCallback";
 import AdminDashboard from "./pages/Admin/Dashboard";
 import OrganizerDashboard from "./pages/Organizer/Dashboard";
 import Profile from "./Profile";
+import MyReservations from "./pages/MyReservations";
 import ForgotPassword from "./ForgotPassword";
 import ResetPassword from "./ResetPassword";
 import { getAuthToken } from "./api/httpClient";
@@ -68,6 +69,14 @@ function App() {
           element={
             <ProtectedRoute>
               <EventCheckout />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mes-reservations"
+          element={
+            <ProtectedRoute>
+              <MyReservations />
             </ProtectedRoute>
           }
         />
