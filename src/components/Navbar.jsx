@@ -93,6 +93,8 @@ const Navbar = () => {
     }
   };
 
+  const isSpaceContext = location.pathname.startsWith('/spaces');
+
   const navLinks = [
     { label: 'Accueil', path: '/' },
     { label: 'Mes Réservations', path: '/historique' },

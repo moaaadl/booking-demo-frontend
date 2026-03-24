@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import { Ticket, Wallet, Landmark, CreditCard, ArrowRight, Lock, Minus, Plus, CalendarDays, MapPin, CheckCircle2 } from 'lucide-react';
 
 const CheckIcon = () => (
@@ -442,6 +443,7 @@ const ReservationPage = () => {
           </div>
         </div>
         </div>
+        <Footer />
       </main>
 
       {/* Modal Confirmation */}

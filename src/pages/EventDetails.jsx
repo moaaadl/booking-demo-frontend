@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import httpClient from '@/api/httpClient';
 import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 import { Calendar, MapPin, Ticket, Navigation, ChevronRight, User } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -250,6 +251,7 @@ const EventDetails = () => {
           </div>
 
         </section>
+        <Footer />
       </main>
     </div>
   );
