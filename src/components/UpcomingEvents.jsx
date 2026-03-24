@@ -117,13 +117,14 @@ const UpcomingEvents = () => {
   const getTypeLabel = (item) => {
     if (item._type === "event") return "ÉVÉNEMENT";
     const t = String(item.type || "").toLowerCase();
-    if (t.includes("workspace") || t.includes("espace") || t === "space")
+    if (t.includes("workspace") || t.includes("espace") || t === "space" || t.includes("coworking"))
       return "ESPACE";
-    if (t.includes("studio") || t.includes("chambre")) return "STUDIO";
+    if (t.includes("studio") || t.includes("chambre") || t.includes("villa") || t.includes("rooftop")) return "STUDIO";
     if (
       t.includes("conference") ||
       t.includes("conférence") ||
-      t === "salle de conférence"
+      t.includes("salle de conférence") ||
+      t.includes("formation")
     )
       return "CONFÉRENCE";
     return t ? t.toUpperCase() : "ESPACE";

@@ -3,13 +3,14 @@ import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getAuthToken, setAuthToken } from "./api/httpClient";
-import {
+  import {
   changeMyPassword,
   getMyProfile,
   getProfileImage,
   updateMyProfile,
   updateMyNotifications,
   uploadMyProfilePhoto,
+  deleteMyAccount,
 } from "./services/profileService";
 import { loginUser } from "./services/authService";
 
@@ -624,25 +625,31 @@ function Profile() {
           <button
             type="button"
             className="w-full text-left py-3 text-sm font-medium text-red-500 hover:text-red-600"
-            onClick={() =>
-              setToast({
-                type: "error",
-                message: "Suppression du compte non implémentée côté API.",
-              })
-            }
+            onClick={async () => {
+              if (window.confirm("Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.")) {
+                try {
+                  await deleteMyAccount();
+                  handleLogout();
+                } catch (error) {
+                  setToast({ type: "error", message: error.message || "Impossible de supprimer le compte." });
+                }
+              }
+            }}
           >
             Supprimer mon compte
           </button>
         </section>
 
-        <button
-          type="button"
-          onClick={handleSaveAll}
-          disabled={isSaving}
-          className="w-full py-3 bg-[#0088FF] hover:bg-[#0077EE] active:bg-[#0066DD] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl font-bold text-sm shadow-lg shadow-blue-100 transition-all duration-200"
-        >
-          {isSaving ? "Enregistrement..." : "Enregistrer les modifications"}
-        </button>
+        <div className="sticky bottom-6 z-10 w-full mt-6 drop-shadow-lg">
+          <button
+            type="button"
+            onClick={handleSaveAll}
+            disabled={isSaving}
+            className="w-full py-3.5 bg-[#0057FF] hover:bg-[#004BE6] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl font-bold text-sm shadow-[0_8px_20px_-6px_rgba(0,87,255,0.4)] transition-all duration-200"
+          >
+            {isSaving ? "Enregistrement..." : "Enregistrer les modifications"}
+          </button>
+        </div>
       </main>
       <Footer />
       </div>

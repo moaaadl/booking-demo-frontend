@@ -83,3 +83,12 @@ export const updateMyNotifications = async (notifications) => {
     handleApiError(error);
   }
 };
+
+export const deleteMyAccount = async () => {
+  try {
+    const response = await api.delete("/user");
+    return response.data;
+  } catch (error) {
+    handleApiError(error);
+  }
+};
