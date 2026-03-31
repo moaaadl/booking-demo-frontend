@@ -85,8 +85,7 @@ const SpaceCheckout = () => {
       try {
         const response = await httpClient.get(`/spaces/${id}`);
         setSpace(response.data?.data || response.data);
-      } catch (err) {
-        console.error("Error fetching space:", err);
+      } catch {
         // Fallback mock if API fails for demo
         setSpace({
           title: "Chambre Privée - Maarif",
@@ -140,7 +139,6 @@ const SpaceCheckout = () => {
         "Une erreur est survenue lors du paiement. Veuillez réessayer.";
       setError(msg);
       setToast({ type: "error", message: msg });
-      console.error(err);
     } finally {
       setSubmitting(false);
     }

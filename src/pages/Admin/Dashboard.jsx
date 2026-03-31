@@ -62,8 +62,8 @@ const AdminDashboard = () => {
     setLoggingOut(true);
     try {
       await api.post('/logout');
-    } catch (err) {
-      console.error('Logout error:', err);
+    } catch {
+      // server-side logout failure is non-fatal
     } finally {
       localStorage.removeItem('token');
       localStorage.removeItem('user');

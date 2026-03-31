@@ -92,8 +92,8 @@ const Navbar = () => {
     setLoggingOut(true);
     try {
       await api.post("/logout");
-    } catch (err) {
-      console.error("Logout error:", err);
+    } catch {
+      // server-side logout failure is non-fatal; proceed to clear local session
     } finally {
       setAuthToken("");
       localStorage.removeItem("token");
