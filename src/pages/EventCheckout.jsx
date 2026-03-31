@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import httpClient from '@/api/httpClient';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { Ticket, Wallet, CreditCard, ArrowRight, ShieldCheck, Info, Minus, Plus, CalendarDays, MapPin, CheckCircle2 } from 'lucide-react';
+import { Ticket, Wallet, CreditCard, ArrowRight, ShieldCheck, Info, Minus, Plus, CalendarDays, MapPin, CheckCircle2, Lock } from 'lucide-react';
 
 const CheckIcon = () => (
   <svg
