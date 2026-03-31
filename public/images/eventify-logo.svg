@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Top wave stripe -->
+  <path d="M15 15 C15 15, 35 10, 55 18 C65 22, 72 21, 80 18 L80 30 C72 33, 65 34, 55 30 C35 22, 15 27, 15 27 Z" fill="#2979FF"/>
+  <!-- Middle wave stripe -->
+  <path d="M15 40 C15 40, 35 35, 55 43 C65 47, 72 46, 80 43 L80 55 C72 58, 65 59, 55 55 C35 47, 15 52, 15 52 Z" fill="#2979FF"/>
+  <!-- Bottom wave stripe - extends right for the E tail -->
+  <path d="M15 65 C15 65, 35 60, 55 68 C65 72, 72 71, 85 68 L85 80 C72 83, 65 84, 55 80 C35 72, 15 77, 15 77 Z" fill="#2979FF"/>
+</svg>

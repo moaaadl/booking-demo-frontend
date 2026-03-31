@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import CountUp from "@/components/CountUp";
-import { setAuthToken } from "@/api/httpClient";
+import { setAuthToken } from "@/lib/api";
 import { loginUser } from "@/services/authService";
 
 const CheckIcon = () => (
@@ -61,10 +61,16 @@ const Login = () => {
       setAuthToken(token || "");
       localStorage.setItem("token", token || "");
       localStorage.setItem("user", JSON.stringify(user || {}));
+      window.dispatchEvent(new Event("authChanged"));
       setToast({ type: "success", message: "Connexion réussie !" });
-      
+
       const role = user?.role;
-      const redirectPath = role === 'admin' ? '/admin' : role === 'organisateur' ? '/organisateur' : '/';
+      const redirectPath =
+        role === "admin"
+          ? "/admin"
+          : role === "organisateur"
+            ? "/organisateur"
+            : "/";
       setTimeout(() => navigate(redirectPath), 1000);
     } catch (err) {
       if (err.status === 401) {
@@ -100,19 +106,19 @@ const Login = () => {
       <div className="flex-1 flex flex-col justify-center items-center px-8 md:px-16">
         <div className="w-full max-w-[380px]">
           <div className="mb-8">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 bg-[#0088FF] rounded-lg flex items-center justify-center">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <path
-                    d="M2 4a2 2 0 012-2h8a2 2 0 012 2v1.5H2V4zM2 7h12v5a2 2 0 01-2 2H4a2 2 0 01-2-2V7z"
-                    fill="white"
-                  />
-                </svg>
-              </div>
-              <span className="text-lg font-bold tracking-tight text-slate-900">
+            <Link to="/" className="flex items-center gap-2 group">
+              <img
+                src="/images/eventify-logo.svg"
+                alt="Eventify"
+                className="w-7 h-7 transition-transform duration-300 group-hover:scale-110"
+              />
+              <span
+                className="text-[20px] font-semibold text-gray-900 tracking-[-0.025em]"
+                style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif" }}
+              >
                 Eventify
               </span>
-            </div>
+            </Link>
           </div>
 
           <div className="mb-7">
@@ -142,8 +148,13 @@ const Login = () => {
 
             <div className="space-y-1.5">
               <div className="flex justify-between items-center">
-                <label className="text-xs font-semibold text-gray-500">Mot de passe</label>
-                <Link to="/forgot-password" className="text-[11px] font-semibold text-[#0088FF] hover:underline">
+                <label className="text-xs font-semibold text-gray-500">
+                  Mot de passe
+                </label>
+                <Link
+                  to="/forgot-password"
+                  className="text-[11px] font-semibold text-[#0088FF] hover:underline"
+                >
                   Mot de passe oublié ?
                 </Link>
               </div>
@@ -266,7 +277,9 @@ const Login = () => {
           </div>
 
           <button
-            onClick={() => { window.location.href = `${import.meta.env.VITE_API_BASE_URL}/auth/google/redirect`; }}
+            onClick={() => {
+              window.location.href = `${import.meta.env.VITE_API_BASE_URL}/auth/google/redirect`;
+            }}
             className="w-full py-3 border border-gray-100 bg-white flex items-center justify-center gap-3 rounded-xl font-semibold text-sm text-gray-600 hover:bg-gray-50 hover:border-gray-200 transition-all duration-200 shadow-sm"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">

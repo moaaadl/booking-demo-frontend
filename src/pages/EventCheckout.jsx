@@ -1,18 +1,36 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import httpClient from '@/api/httpClient';
+import httpClient from '@/lib/api';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { Ticket, Wallet, CreditCard, ArrowRight, ShieldCheck, Info, Minus, Plus, CalendarDays, MapPin, CheckCircle2 } from 'lucide-react';
 
 const CheckIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34D399" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#34D399"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M20 6L9 17l-5-5" />
   </svg>
 );
 
 const XIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="#F87171"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M18 6L6 18M6 6l12 12" />
   </svg>
 );
@@ -26,7 +44,7 @@ const EventCheckout = () => {
   const [error, setError] = useState(null);
 
   const [quantity, setQuantity] = useState(1);
-  const [paymentMethod, setPaymentMethod] = useState('card');
+  const [paymentMethod, setPaymentMethod] = useState('stripe');
   const [submitting, setSubmitting] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [reservationData, setReservationData] = useState(null);
@@ -63,15 +81,17 @@ const EventCheckout = () => {
   }, [id]);
 
   const handleIncrement = () => {
-    const maxSeats = eventData?.remaining_seats ? parseInt(eventData.remaining_seats, 10) : 10;
+    const maxSeats = eventData?.remaining_seats
+      ? parseInt(eventData.remaining_seats, 10)
+      : 10;
     if (quantity < maxSeats) {
-      setQuantity(q => q + 1);
+      setQuantity((q) => q + 1);
     }
   };
 
   const handleDecrement = () => {
     if (quantity > 1) {
-      setQuantity(q => q - 1);
+      setQuantity((q) => q - 1);
     }
   };
 
@@ -107,9 +127,12 @@ const EventCheckout = () => {
       });
 
       const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
-      link.setAttribute('download', `ticket-${ticketData.reference || ticketData.id}.pdf`);
+      link.setAttribute(
+        "download",
+        `ticket-${ticketData.reference || ticketData.id}.pdf`,
+      );
       document.body.appendChild(link);
       link.click();
       link.parentNode.removeChild(link);
@@ -126,9 +149,45 @@ const EventCheckout = () => {
     return (
       <div className="min-h-screen bg-white flex flex-col font-sans">
         <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-        </div>
+        <main className="flex-1 pt-10">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="text-center mb-10">
+              <div className="h-8 bg-gray-100 rounded-xl w-80 mx-auto relative overflow-hidden mb-3"><div className="skeleton-shimmer" /></div>
+              <div className="h-4 bg-gray-100 rounded-md w-96 mx-auto relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <div className="lg:col-span-5">
+                <div className="bg-white rounded-[32px] border border-gray-100 p-8 space-y-6">
+                  <div className="h-48 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="h-6 bg-gray-100 rounded-lg w-[70%] relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="h-4 bg-gray-100 rounded-md w-40 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="space-y-3 mt-4">
+                    <div className="h-4 bg-gray-100 rounded w-full relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="h-4 bg-gray-100 rounded w-full relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  </div>
+                </div>
+              </div>
+              <div className="lg:col-span-7">
+                <div className="bg-white rounded-[32px] border border-gray-100 p-8 space-y-6">
+                  <div className="h-6 bg-gray-100 rounded-lg w-48 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="h-20 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="h-20 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                      <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    </div>
+                  </div>
+                  <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden mt-4"><div className="skeleton-shimmer" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }
@@ -138,7 +197,9 @@ const EventCheckout = () => {
       <div className="min-h-screen bg-white flex flex-col font-sans">
         <Navbar />
         <div className="flex-1 flex items-center justify-center p-4">
-          <h2 className="text-xl font-bold">{error || "Événement introuvable"}</h2>
+          <h2 className="text-xl font-bold">
+            {error || "Événement introuvable"}
+          </h2>
         </div>
       </div>
     );
@@ -150,9 +211,12 @@ const EventCheckout = () => {
 
   let qrSrc = null;
   if (ticketData?.qr_code) {
-    if (ticketData.qr_code.startsWith('http') || ticketData.qr_code.startsWith('data:')) {
+    if (
+      ticketData.qr_code.startsWith("http") ||
+      ticketData.qr_code.startsWith("data:")
+    ) {
       qrSrc = ticketData.qr_code;
-    } else if (ticketData.qr_code.startsWith('<svg')) {
+    } else if (ticketData.qr_code.startsWith("<svg")) {
       qrSrc = `data:image/svg+xml;utf8,${encodeURIComponent(ticketData.qr_code)}`;
     } else {
       qrSrc = `data:image/png;base64,${ticketData.qr_code}`;
@@ -167,7 +231,9 @@ const EventCheckout = () => {
       {toast && (
         <div
           className="fixed right-7 top-24 bg-[#1d1d1f] text-white px-5 py-3.5 rounded-xl text-[13px] font-medium flex items-center gap-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.2)] z-[9999]"
-          style={{ animation: "slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1)" }}
+          style={{
+            animation: "slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
+          }}
         >
           {toast.type === "success" ? <CheckIcon /> : <XIcon />}
           {toast.message}
@@ -175,7 +241,7 @@ const EventCheckout = () => {
       )}
 
       <main className="flex-1 overflow-y-auto flex flex-col pt-10">
-        <div className="flex-1 max-w-6xl w-full mx-auto px-6 pb-20">
+        <div className="flex-1 max-w-6xl w-full mx-auto px-6 pb-20 card-fade-in">
 
           {/* Page Header */}
           <div className="mb-10 text-center">
@@ -269,24 +335,24 @@ const EventCheckout = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
                   <button
                     type="button"
-                    onClick={() => setPaymentMethod('card')}
+                    onClick={() => setPaymentMethod('stripe')}
                     className={`flex items-center justify-between p-5 rounded-2xl border-2 transition-all ${
-                      paymentMethod === 'card'
+                      paymentMethod === 'stripe'
                         ? 'border-blue-600 bg-blue-50/30'
                         : 'border-gray-50 bg-white hover:border-gray-200'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <CreditCard className={`w-5 h-5 ${paymentMethod === 'card' ? 'text-blue-600' : 'text-gray-400'}`} />
+                      <CreditCard className={`w-5 h-5 ${paymentMethod === 'stripe' ? 'text-blue-600' : 'text-gray-400'}`} />
                       <div className="text-left">
-                        <p className={`text-sm font-black ${paymentMethod === 'card' ? 'text-blue-900' : 'text-gray-900'}`}>
+                        <p className={`text-sm font-black ${paymentMethod === 'stripe' ? 'text-blue-900' : 'text-gray-900'}`}>
                           Carte de crédit
                         </p>
                         <p className="text-[10px] text-gray-400 font-medium">Visa, Mastercard, AMEX</p>
                       </div>
                     </div>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'card' ? 'border-blue-600' : 'border-gray-200'}`}>
-                      {paymentMethod === 'card' && <div className="w-2.5 h-2.5 bg-blue-600 rounded-full" />}
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'stripe' ? 'border-blue-600' : 'border-gray-200'}`}>
+                      {paymentMethod === 'stripe' && <div className="w-2.5 h-2.5 bg-blue-600 rounded-full" />}
                     </div>
                   </button>
 
@@ -315,7 +381,7 @@ const EventCheckout = () => {
                 </div>
 
                 {/* Card Fields */}
-                {paymentMethod === 'card' && (
+                {paymentMethod === 'stripe' && (
                   <div className="flex flex-col gap-5 animate-in fade-in slide-in-from-top-2 duration-300">
                     <div>
                       <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">
@@ -470,21 +536,25 @@ const EventCheckout = () => {
               <CheckCircle2 className="w-8 h-8 text-green-400" />
               Booking confirmed!
             </h2>
-            <p className="text-white/80 text-sm font-medium">Your tickets are ready. We've sent a confirmation to your email.</p>
+            <p className="text-white/80 text-sm font-medium">
+              Your tickets are ready. We've sent a confirmation to your email.
+            </p>
           </div>
 
           {/* Horizontal Ticket Card */}
           <div
             className="w-full max-w-[750px] bg-white rounded-2xl drop-shadow-2xl flex flex-row relative overflow-hidden"
             style={{
-              WebkitMaskImage: 'radial-gradient(circle at 0px 10px, transparent 4px, black 5px), radial-gradient(circle at 100% 10px, transparent 4px, black 5px)',
-              WebkitMaskSize: '51% 20px',
-              WebkitMaskPosition: 'left top, right top',
-              WebkitMaskRepeat: 'repeat-y',
-              maskImage: 'radial-gradient(circle at 0px 10px, transparent 4px, black 5px), radial-gradient(circle at 100% 10px, transparent 4px, black 5px)',
-              maskSize: '51% 20px',
-              maskPosition: 'left top, right top',
-              maskRepeat: 'repeat-y'
+              WebkitMaskImage:
+                "radial-gradient(circle at 0px 10px, transparent 4px, black 5px), radial-gradient(circle at 100% 10px, transparent 4px, black 5px)",
+              WebkitMaskSize: "51% 20px",
+              WebkitMaskPosition: "left top, right top",
+              WebkitMaskRepeat: "repeat-y",
+              maskImage:
+                "radial-gradient(circle at 0px 10px, transparent 4px, black 5px), radial-gradient(circle at 100% 10px, transparent 4px, black 5px)",
+              maskSize: "51% 20px",
+              maskPosition: "left top, right top",
+              maskRepeat: "repeat-y",
             }}
           >
             {/* Left Column - Main Body (70%) */}
@@ -494,33 +564,61 @@ const EventCheckout = () => {
                   EVENTIFY
                 </div>
                 <h3 className="text-2xl lg:text-3xl font-black text-gray-900 leading-tight mb-4">
-                  {ticketData?.evenement?.titre || ticketData?.event?.title || eventData?.title || "Event Title"}
+                  {ticketData?.evenement?.titre ||
+                    ticketData?.event?.title ||
+                    eventData?.title ||
+                    "Event Title"}
                 </h3>
 
                 <div className="grid grid-cols-2 gap-y-4 gap-x-6">
                   <div>
-                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">ATTENDEE</div>
+                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">
+                      ATTENDEE
+                    </div>
                     <div className="font-bold text-gray-900 text-sm truncate">
-                      {ticketData?.user?.name || JSON.parse(localStorage.getItem('user') || '{}')?.name || "Attendee"}
+                      {ticketData?.user?.name ||
+                        JSON.parse(localStorage.getItem("user") || "{}")
+                          ?.name ||
+                        "Attendee"}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">DATE</div>
+                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">
+                      DATE
+                    </div>
                     <div className="font-bold text-gray-900 text-sm truncate">
-                      {eventData?.date ? new Date(eventData.date).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) : "TBD"}
+                      {eventData?.date
+                        ? new Date(eventData.date).toLocaleDateString("en-US", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })
+                        : "TBD"}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">TICKETS</div>
-                    <div className="font-bold text-gray-900 text-sm">{ticketData?.nb_tickets || quantity} Passes</div>
+                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">
+                      TICKETS
+                    </div>
+                    <div className="font-bold text-gray-900 text-sm">
+                      {ticketData?.nb_tickets || quantity} Passes
+                    </div>
                   </div>
                   <div>
-                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">TOTAL</div>
-                    <div className="font-bold text-gray-900 text-sm">{ticketData?.montant_total || totalAmount} MAD</div>
+                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">
+                      TOTAL
+                    </div>
+                    <div className="font-bold text-gray-900 text-sm">
+                      {ticketData?.montant_total || totalAmount} MAD
+                    </div>
                   </div>
                   <div className="col-span-2">
-                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">REFERENCE</div>
-                    <div className="font-bold text-gray-900 text-sm font-mono uppercase">{ticketData?.reference || "RES-XXXX"}</div>
+                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">
+                      REFERENCE
+                    </div>
+                    <div className="font-bold text-gray-900 text-sm font-mono uppercase">
+                      {ticketData?.reference || "RES-XXXX"}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -549,7 +647,9 @@ const EventCheckout = () => {
                 #{ticketData?.reference || "RES-XXXX"}
               </div>
               <div className="text-[8px] text-gray-400 font-black uppercase tracking-widest mt-0.5">
-                SCAN AT<br/>ENTRANCE
+                SCAN AT
+                <br />
+                ENTRANCE
               </div>
             </div>
           </div>

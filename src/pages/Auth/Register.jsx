@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { setAuthToken } from "@/api/httpClient";
+import { setAuthToken } from "@/lib/api";
 import { registerUser } from "@/services/authService";
 
 const CheckIcon = () => (
@@ -40,7 +40,12 @@ const Register = () => {
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
   const [errors, setErrors] = useState({});
-  const [form, setForm] = useState({ name: "", email: "", password: "", password_confirmation: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    password_confirmation: "",
+  });
 
   useEffect(() => {
     if (!toast) return;
@@ -69,6 +74,7 @@ const Register = () => {
       setAuthToken(token || "");
       localStorage.setItem("token", token || "");
       localStorage.setItem("user", JSON.stringify(user || {}));
+      window.dispatchEvent(new Event("authChanged"));
       setToast({ type: "success", message: "Compte créé avec succès !" });
       setTimeout(() => navigate("/"), 1000);
     } catch (err) {
@@ -129,19 +135,19 @@ const Register = () => {
       <div className="flex-1 flex flex-col justify-center items-center px-8 md:px-16">
         <div className="w-full max-w-[380px]">
           <div className="mb-8">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 bg-[#0088FF] rounded-lg flex items-center justify-center">
-                <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                  <path
-                    d="M2 4a2 2 0 012-2h8a2 2 0 012 2v1.5H2V4zM2 7h12v5a2 2 0 01-2 2H4a2 2 0 01-2-2V7z"
-                    fill="white"
-                  />
-                </svg>
-              </div>
-              <span className="text-lg font-bold tracking-tight text-slate-900">
+            <Link to="/" className="flex items-center gap-2 group">
+              <img
+                src="/images/eventify-logo.svg"
+                alt="Eventify"
+                className="w-7 h-7 transition-transform duration-300 group-hover:scale-110"
+              />
+              <span
+                className="text-[20px] font-semibold text-gray-900 tracking-[-0.025em]"
+                style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif" }}
+              >
                 Eventify
               </span>
-            </div>
+            </Link>
           </div>
 
           <div className="mb-7">
@@ -366,7 +372,9 @@ const Register = () => {
           </div>
 
           <button
-            onClick={() => { window.location.href = `${import.meta.env.VITE_API_BASE_URL}/auth/google/redirect`; }}
+            onClick={() => {
+              window.location.href = `${import.meta.env.VITE_API_BASE_URL}/auth/google/redirect`;
+            }}
             className="w-full py-3 border border-gray-100 bg-white flex items-center justify-center gap-3 rounded-xl font-semibold text-sm text-gray-600 hover:bg-gray-50 hover:border-gray-200 transition-all duration-200 shadow-sm"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
