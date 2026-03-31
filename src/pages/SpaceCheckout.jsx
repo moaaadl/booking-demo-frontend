@@ -13,6 +13,7 @@ import {
   Calendar,
   Clock,
   Users,
+  CheckCircle2,
 } from "lucide-react";
 
 const CheckIcon = () => (
@@ -56,6 +57,8 @@ const SpaceCheckout = () => {
   const [paymentMethod, setPaymentMethod] = useState("card");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const [reservationData, setReservationData] = useState(null);
 
   // Form states
   const [cardName, setCardName] = useState("");
@@ -125,11 +128,12 @@ const SpaceCheckout = () => {
         `/space-reservations/${reservationId}/checkout`,
         payload,
       );
+      setReservationData(response.data?.data || response.data);
+      setShowModal(true);
       setToast({
         type: "success",
         message: response.data?.message || "Paiement réussi !",
       });
-      setTimeout(() => navigate("/"), 2000);
     } catch (err) {
       const msg =
         err.response?.data?.message ||
@@ -500,6 +504,120 @@ const SpaceCheckout = () => {
         </div>
         <Footer />
       </main>
+
+      {/* Confirmation Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 bg-[#1a1a1a]/80 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+          <div className="text-center mb-6 text-white drop-shadow-md">
+            <h2 className="text-3xl font-extrabold mb-2 flex items-center justify-center gap-3">
+              <CheckCircle2 className="w-8 h-8 text-green-400" />
+              Réservation confirmée !
+            </h2>
+            <p className="text-white/80 text-sm font-medium">Votre réservation a été confirmée. Un email de confirmation vous a été envoyé.</p>
+          </div>
+
+          {/* Ticket Card */}
+          <div
+            className="w-full max-w-[750px] bg-white rounded-2xl drop-shadow-2xl flex flex-row relative overflow-hidden"
+            style={{
+              WebkitMaskImage: 'radial-gradient(circle at 0px 10px, transparent 4px, black 5px), radial-gradient(circle at 100% 10px, transparent 4px, black 5px)',
+              WebkitMaskSize: '51% 20px',
+              WebkitMaskPosition: 'left top, right top',
+              WebkitMaskRepeat: 'repeat-y',
+              maskImage: 'radial-gradient(circle at 0px 10px, transparent 4px, black 5px), radial-gradient(circle at 100% 10px, transparent 4px, black 5px)',
+              maskSize: '51% 20px',
+              maskPosition: 'left top, right top',
+              maskRepeat: 'repeat-y'
+            }}
+          >
+            {/* Left Column - Main Body */}
+            <div className="w-[70%] flex flex-col justify-between min-h-[200px]">
+              <div className="p-6 pb-5">
+                <div className="text-[#006AFF] text-[10px] font-black uppercase tracking-widest mb-1">
+                  EVENTIFY
+                </div>
+                <h3 className="text-2xl lg:text-3xl font-black text-gray-900 leading-tight mb-4">
+                  {space?.title || "Réservation Espace"}
+                </h3>
+
+                <div className="grid grid-cols-2 gap-y-4 gap-x-6">
+                  <div>
+                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">CLIENT</div>
+                    <div className="font-bold text-gray-900 text-sm truncate">
+                      {JSON.parse(localStorage.getItem('user') || '{}')?.name || "Client"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">LIEU</div>
+                    <div className="font-bold text-gray-900 text-sm truncate">
+                      {space?.city || "Maroc"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">DATE</div>
+                    <div className="font-bold text-gray-900 text-sm">
+                      {startDate ? new Date(startDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : "—"}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">DURÉE</div>
+                    <div className="font-bold text-gray-900 text-sm">{duration || 1} jour(s)</div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">TOTAL</div>
+                    <div className="font-bold text-gray-900 text-sm">
+                      {(parseFloat(space?.price_per_day || 0) * (duration || 1)).toLocaleString('fr-FR')} MAD
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">RÉFÉRENCE</div>
+                    <div className="font-bold text-gray-900 text-sm font-mono uppercase">
+                      {reservationData?.reference || reservationData?.id || "—"}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom blue bar */}
+              <div className="bg-[#006AFF] text-white py-2 px-6 text-[10px] font-bold uppercase tracking-widest w-full mt-auto relative z-10">
+                Espace réservé • Confirmation de paiement
+              </div>
+            </div>
+
+            {/* Vertical Separator with Notches */}
+            <div className="relative w-0 border-l-[2px] border-dashed border-gray-200 z-20">
+              <div className="absolute -top-3 -left-[13px] w-6 h-6 bg-[#252525] rounded-full"></div>
+              <div className="absolute -bottom-3 -left-[13px] w-6 h-6 bg-[#252525] rounded-full"></div>
+            </div>
+
+            {/* Right Column - Status */}
+            <div className="w-[30%] flex flex-col items-center justify-center p-4 text-center bg-white min-h-[200px]">
+              <CheckCircle2 className="w-16 h-16 text-green-500 mb-3" />
+              <div className="text-gray-500 font-mono text-[10px] mb-1 font-bold uppercase tracking-widest">
+                #{reservationData?.reference || reservationData?.id || "—"}
+              </div>
+              <div className="text-[8px] text-gray-400 font-black uppercase tracking-widest mt-0.5">
+                CONFIRMÉ
+              </div>
+            </div>
+          </div>
+
+          <div className="w-full max-w-[750px] flex gap-4 mt-8">
+            <button
+              onClick={() => navigate("/mes-reservations")}
+              className="flex-1 bg-[#006AFF] hover:bg-blue-700 text-white font-bold py-3.5 px-6 rounded-xl transition-colors shadow-lg shadow-blue-600/30 tracking-wide flex items-center justify-center gap-2"
+            >
+              Voir mes réservations
+            </button>
+            <button
+              onClick={() => navigate("/")}
+              className="px-10 bg-white/10 hover:bg-white/20 text-white font-bold py-3.5 rounded-xl transition-colors backdrop-blur-sm"
+            >
+              Fermer
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
