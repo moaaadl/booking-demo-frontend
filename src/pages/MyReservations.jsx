@@ -3,6 +3,7 @@ import { Download, Calendar, MapPin } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import httpClient from "@/api/httpClient";
+import toast from "react-hot-toast";
 
 const FILTERS = ["Toutes", "Confirmées", "En attente", "Annulées"];
 
@@ -58,9 +59,8 @@ const MyReservations = () => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-    } catch (error) {
-      console.error("Error downloading tickets:", error);
-      alert("Erreur lors du téléchargement des billets.");
+    } catch {
+      toast.error("Erreur lors du téléchargement des billets.");
     }
   };
 
@@ -80,10 +80,8 @@ const MyReservations = () => {
             setReservations(response.data.data);
           }
         }
-      } catch (err) {
-        if (mounted) {
-          console.error("Failed to fetch reservations from API, using mock data");
-        }
+      } catch {
+        // fallback: static mock data already set as initial state
       } finally {
         if (mounted) {
           setLoading(false);

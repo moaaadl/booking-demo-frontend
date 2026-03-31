@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { MapPin, SlidersHorizontal, Calendar } from "lucide-react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import httpClient from "@/api/httpClient";
 
 const XIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -41,9 +41,7 @@ const UpcomingEvents = () => {
 
       let events = [];
       try {
-        const eventsRes = await axios.get(
-          `http://127.0.0.1:8000/api/events?page=${page}`
-        );
+        const eventsRes = await httpClient.get(`/events?page=${page}`);
         const rawEvents = eventsRes.data.data || [];
         events = rawEvents.map((e) => {
           const eData = e.data || e;
@@ -51,14 +49,14 @@ const UpcomingEvents = () => {
         });
         setCurrentPage(eventsRes.data.meta?.current_page || 1);
         setLastPage(eventsRes.data.meta?.last_page || 1);
-      } catch (err) {
-        console.error("Events fetch error:", err);
+      } catch {
+        // silently fall through; toast shown in outer catch if both fail
       }
 
       let spaces = [];
       if (page === 1) {
         try {
-          const spacesRes = await axios.get("http://127.0.0.1:8000/api/spaces");
+          const spacesRes = await httpClient.get("/spaces");
           const rawSpaces = spacesRes.data.data || [];
           spaces = rawSpaces.map((s) => {
             const sData = s.data || s;
@@ -71,8 +69,7 @@ const UpcomingEvents = () => {
 
       const newItems = [...events, ...spaces];
       setItems((prev) => (append ? [...prev, ...newItems] : newItems));
-    } catch (err) {
-      console.error(err);
+    } catch {
       setToast({ type: "error", message: "Impossible de charger certains résultats." });
     } finally {
       setLoading(false);
