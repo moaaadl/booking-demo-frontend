@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import httpClient from "@/api/httpClient";
+import httpClient from "@/lib/api";
 import {
   CreditCard,
   Wallet,
@@ -142,8 +142,44 @@ const SpaceCheckout = () => {
 
   if (loading || !space) {
     return (
-      <div className="h-screen flex flex-col items-center justify-center bg-white">
-        <div className="w-10 h-10 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin"></div>
+      <div className="h-screen flex flex-col bg-[#FAFAFB]">
+        <Navbar />
+        <main className="flex-1 overflow-y-auto pt-10">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="text-center mb-10">
+              <div className="h-8 bg-gray-100 rounded-xl w-80 mx-auto relative overflow-hidden mb-3"><div className="skeleton-shimmer" /></div>
+              <div className="h-4 bg-gray-100 rounded-md w-96 mx-auto relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <div className="lg:col-span-5">
+                <div className="bg-white rounded-[32px] border border-gray-100 p-8 space-y-6">
+                  <div className="h-48 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="h-6 bg-gray-100 rounded-lg w-[70%] relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="h-4 bg-gray-100 rounded-md w-40 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="space-y-3 mt-4">
+                    <div className="h-4 bg-gray-100 rounded w-full relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="h-4 bg-gray-100 rounded w-full relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="h-4 bg-gray-100 rounded w-full relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  </div>
+                </div>
+              </div>
+              <div className="lg:col-span-7">
+                <div className="bg-white rounded-[32px] border border-gray-100 p-8 space-y-6">
+                  <div className="h-6 bg-gray-100 rounded-lg w-48 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="h-20 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="h-20 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  </div>
+                  <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden mt-4"><div className="skeleton-shimmer" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }
@@ -166,7 +202,7 @@ const SpaceCheckout = () => {
       )}
 
       <main className="flex-1 overflow-y-auto flex flex-col pt-10">
-        <div className="flex-1 max-w-6xl w-full mx-auto px-6 pb-20">
+        <div className="flex-1 max-w-6xl w-full mx-auto px-6 pb-20 card-fade-in">
           <div className="mb-10 text-center">
             <h1 className="text-3xl font-black text-gray-900 mb-2">
               Finaliser votre réservation

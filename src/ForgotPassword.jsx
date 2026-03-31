@@ -33,6 +33,7 @@ const ForgotPassword = () => {
     setToast(null);
 
     try {
+      // eslint-disable-next-line no-unused-vars
       const res = await api.post('/forgot-password', { email });
       setSuccess(true);
       setToast({ type: 'success', message: 'Lien de réinitialisation envoyé ! Vérifiez vos emails.' });

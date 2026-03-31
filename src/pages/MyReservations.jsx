@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import { Download, Calendar, MapPin } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import httpClient from "@/api/httpClient";
-import toast from "react-hot-toast";
+import httpClient from "@/lib/api";
+
 
 const FILTERS = ["Toutes", "Confirmées", "En attente", "Annulées"];
 
@@ -45,7 +45,14 @@ const MyReservations = () => {
     total_tickets: 7,
   });
   const [reservations, setReservations] = useState(STATIC_MOCK_DATA);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [toastMsg, setToastMsg] = useState(null);
+
+  useEffect(() => {
+    if (!toastMsg) return;
+    const timer = setTimeout(() => setToastMsg(null), 2800);
+    return () => clearTimeout(timer);
+  }, [toastMsg]);
 
   const handleDownloadTickets = async (id) => {
     try {
@@ -60,7 +67,7 @@ const MyReservations = () => {
       link.click();
       link.remove();
     } catch {
-      toast.error("Erreur lors du téléchargement des billets.");
+      setToastMsg({ type: "error", message: "Erreur lors du téléchargement des billets." });
     }
   };
 
@@ -101,12 +108,29 @@ const MyReservations = () => {
     return res.status === activeFilter;
   });
 
+  const XIconToast = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M18 6L6 18M6 6l12 12" />
+    </svg>
+  );
+
   return (
     <div className="h-screen bg-gray-50/30 flex flex-col font-sans overflow-hidden">
       <Navbar />
 
+      {/* Toast */}
+      {toastMsg && (
+        <div
+          className="fixed right-7 top-24 bg-[#1d1d1f] text-white px-5 py-3.5 rounded-xl text-[13px] font-medium flex items-center gap-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.2)] z-[9999]"
+          style={{ animation: "slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1)" }}
+        >
+          <XIconToast />
+          {toastMsg.message}
+        </div>
+      )}
+
       <main className="flex-1 overflow-y-auto w-full flex flex-col">
-        <div className="flex-1 max-w-[1100px] w-full mx-auto px-6 py-12">
+        <div className="flex-1 max-w-[1100px] w-full mx-auto px-6 py-12 card-fade-in">
           {/* Header Section */}
           <div className="mb-10">
             <h1 className="text-[40px] font-extrabold text-gray-900 tracking-tight leading-tight mb-2">
@@ -167,8 +191,25 @@ const MyReservations = () => {
           {/* Reservations List */}
           <div className="flex flex-col gap-5">
             {loading ? (
-              <div className="flex justify-center items-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+              <div className="space-y-5">
+                {[1,2,3].map(i => (
+                  <div key={i} className="bg-white rounded-2xl border border-gray-100 p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
+                    <div className="flex flex-col flex-1 gap-3">
+                      <div className="h-5 bg-gray-100 rounded-lg w-[60%] relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center gap-2"><div className="w-4 h-4 bg-gray-100 rounded-full relative overflow-hidden"><div className="skeleton-shimmer" /></div><div className="h-3 bg-gray-100 rounded w-32 relative overflow-hidden"><div className="skeleton-shimmer" /></div></div>
+                        <div className="flex items-center gap-2"><div className="w-4 h-4 bg-gray-100 rounded-full relative overflow-hidden"><div className="skeleton-shimmer" /></div><div className="h-3 bg-gray-100 rounded w-40 relative overflow-hidden"><div className="skeleton-shimmer" /></div></div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-6">
+                      <div className="space-y-2">
+                        <div className="h-3 bg-gray-100 rounded w-20 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                        <div className="h-4 bg-gray-100 rounded w-24 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                      </div>
+                      <div className="h-10 w-44 bg-gray-100 rounded-xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : filteredReservations.length > 0 ? (
               filteredReservations.map((item, idx) => (

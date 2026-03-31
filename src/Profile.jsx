@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getAuthToken, setAuthToken } from "./api/httpClient";
+import { getAuthToken, setAuthToken } from "@/lib/api";
 import {
   changeMyPassword,
   getMyProfile,

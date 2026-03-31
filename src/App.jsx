@@ -14,7 +14,7 @@ import Profile from "./Profile";
 import MyReservations from "./pages/MyReservations";
 import ForgotPassword from "./ForgotPassword";
 import ResetPassword from "./ResetPassword";
-import { getAuthToken } from "./api/httpClient";
+import { getAuthToken } from "@/lib/api";
 import "./index.css";
 
 const hasValidToken = () => {

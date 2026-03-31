@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import httpClient from '@/api/httpClient';
+import httpClient from '@/lib/api';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { Calendar, MapPin, Ticket, Navigation, ChevronRight, User } from 'lucide-react';
@@ -55,11 +55,40 @@ const EventDetails = () => {
 
   if (loading) {
     return (
-      <div className="h-screen bg-gray-50 flex flex-col overflow-hidden">
+      <div className="h-screen bg-white flex flex-col overflow-hidden">
         <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0057FF]"></div>
-        </div>
+        <main className="flex-1 overflow-y-auto">
+          {/* Hero skeleton */}
+          <div className="w-full max-w-[1280px] mx-auto h-[450px] sm:h-[500px] lg:h-[550px] sm:rounded-3xl overflow-hidden sm:mt-4 bg-gray-100 relative">
+            <div className="skeleton-shimmer" />
+          </div>
+          {/* Content skeleton */}
+          <div className="max-w-[1280px] mx-auto px-4 md:px-8 mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-8 space-y-6">
+              <div className="h-7 bg-gray-100 rounded-lg w-64 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+              <div className="space-y-3">
+                <div className="h-4 bg-gray-100 rounded-md w-full relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                <div className="h-4 bg-gray-100 rounded-md w-[90%] relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                <div className="h-4 bg-gray-100 rounded-md w-[75%] relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+              </div>
+              <div className="h-[300px] bg-gray-100 rounded-3xl relative overflow-hidden mt-8"><div className="skeleton-shimmer" /></div>
+            </div>
+            <div className="lg:col-span-4">
+              <div className="bg-gray-50 rounded-3xl p-8 space-y-6">
+                {[1,2,3].map(i => (
+                  <div key={i} className="flex items-start gap-4">
+                    <div className="w-10 h-10 bg-gray-100 rounded-xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3 bg-gray-100 rounded w-16 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                      <div className="h-4 bg-gray-100 rounded w-32 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    </div>
+                  </div>
+                ))}
+                <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden mt-4"><div className="skeleton-shimmer" /></div>
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }
@@ -115,7 +144,7 @@ const EventDetails = () => {
       )}
 
       <main className="flex-1 overflow-y-auto flex flex-col">
-        <div className="flex-1 pb-24">
+        <div className="flex-1 pb-24 card-fade-in">
         {/* Section Hero (Bannière Dynamique) */}
         <section className="relative w-full max-w-[1280px] mx-auto h-[450px] sm:h-[500px] lg:h-[550px] rounded-b-none sm:rounded-3xl overflow-hidden sm:mt-4 shadow-sm">
           <img
@@ -181,8 +210,8 @@ const EventDetails = () => {
                 className="w-full h-full"
               >
                 <TileLayer
-                  attribution='&copy; OpenStreetMap'
-                  url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  attribution='&copy; <a href="https://carto.com/">CARTO</a>'
+                  url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
                 />
                 <Marker position={[lat, lng]}>
                   <Popup>

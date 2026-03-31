@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import api from "@/lib/api";
+import api, { setAuthToken, getAuthToken } from "@/lib/api";
 import { getProfileImage, getMyProfile } from "@/services/profileService";
-import { setAuthToken, getAuthToken } from "@/api/httpClient";
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -19,9 +18,16 @@ const Navbar = () => {
   });
   const dropdownRef = useRef(null);
 
+  // Re-check auth on every route change AND read fresh user from localStorage
   useEffect(() => {
     const token = getAuthToken();
     setIsLoggedIn(!!token);
+
+    // Always re-read user from localStorage (covers login redirect)
+    try {
+      const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+      if (storedUser) setUser(storedUser);
+    } catch { /* ignore */ }
 
     if (token) {
       // Fetch fresh profile in the background to update any outdated data
@@ -37,8 +43,26 @@ const Navbar = () => {
       setUser(null);
     }
 
-    setIsDropdownOpen(false); // Close dropdown when navigation changes
+    setIsDropdownOpen(false);
   }, [location]);
+
+  // Listen for auth changes from same-tab (login/logout dispatches this)
+  useEffect(() => {
+    const handleAuthChange = () => {
+      const token = getAuthToken();
+      setIsLoggedIn(!!token);
+      try {
+        const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+        setUser(token ? storedUser : null);
+      } catch { setUser(null); }
+    };
+    window.addEventListener("authChanged", handleAuthChange);
+    window.addEventListener("storage", handleAuthChange);
+    return () => {
+      window.removeEventListener("authChanged", handleAuthChange);
+      window.removeEventListener("storage", handleAuthChange);
+    };
+  }, []);
 
   useEffect(() => {
     const handleProfileUpdate = () => {
@@ -98,6 +122,7 @@ const Navbar = () => {
       setAuthToken("");
       localStorage.removeItem("token");
       localStorage.removeItem("user");
+      window.dispatchEvent(new Event("authChanged"));
       setIsLoggedIn(false);
       setLoggingOut(false);
       navigate("/login");
@@ -118,8 +143,16 @@ const Navbar = () => {
     <nav className="w-full bg-white border-b border-gray-100">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <span className="text-xl font-bold tracking-tighter text-gray-900 italic">
+          <Link to="/" className="flex items-center gap-2 shrink-0 group">
+            <img
+              src="/images/eventify-logo.svg"
+              alt="Eventify"
+              className="w-7 h-7 transition-transform duration-300 group-hover:scale-110"
+            />
+            <span
+              className="text-[20px] font-semibold text-gray-900 tracking-[-0.025em]"
+              style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif" }}
+            >
               Eventify
             </span>
           </Link>

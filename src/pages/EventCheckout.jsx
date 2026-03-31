@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import httpClient from '@/api/httpClient';
+import httpClient from '@/lib/api';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { Ticket, Wallet, CreditCard, ArrowRight, ShieldCheck, Info, Minus, Plus, CalendarDays, MapPin, CheckCircle2, Lock } from 'lucide-react';
+import { Ticket, Wallet, CreditCard, ArrowRight, ShieldCheck, Info, Minus, Plus, CalendarDays, MapPin, CheckCircle2 } from 'lucide-react';
 
 const CheckIcon = () => (
   <svg
@@ -44,7 +44,7 @@ const EventCheckout = () => {
   const [error, setError] = useState(null);
 
   const [quantity, setQuantity] = useState(1);
-  const [paymentMethod, setPaymentMethod] = useState('card');
+  const [paymentMethod, setPaymentMethod] = useState('stripe');
   const [submitting, setSubmitting] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [reservationData, setReservationData] = useState(null);
@@ -149,9 +149,45 @@ const EventCheckout = () => {
     return (
       <div className="min-h-screen bg-white flex flex-col font-sans">
         <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-        </div>
+        <main className="flex-1 pt-10">
+          <div className="max-w-6xl mx-auto px-6">
+            <div className="text-center mb-10">
+              <div className="h-8 bg-gray-100 rounded-xl w-80 mx-auto relative overflow-hidden mb-3"><div className="skeleton-shimmer" /></div>
+              <div className="h-4 bg-gray-100 rounded-md w-96 mx-auto relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <div className="lg:col-span-5">
+                <div className="bg-white rounded-[32px] border border-gray-100 p-8 space-y-6">
+                  <div className="h-48 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="h-6 bg-gray-100 rounded-lg w-[70%] relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="h-4 bg-gray-100 rounded-md w-40 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="space-y-3 mt-4">
+                    <div className="h-4 bg-gray-100 rounded w-full relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="h-4 bg-gray-100 rounded w-full relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  </div>
+                </div>
+              </div>
+              <div className="lg:col-span-7">
+                <div className="bg-white rounded-[32px] border border-gray-100 p-8 space-y-6">
+                  <div className="h-6 bg-gray-100 rounded-lg w-48 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="h-20 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="h-20 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                      <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    </div>
+                  </div>
+                  <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden mt-4"><div className="skeleton-shimmer" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }
@@ -205,7 +241,7 @@ const EventCheckout = () => {
       )}
 
       <main className="flex-1 overflow-y-auto flex flex-col pt-10">
-        <div className="flex-1 max-w-6xl w-full mx-auto px-6 pb-20">
+        <div className="flex-1 max-w-6xl w-full mx-auto px-6 pb-20 card-fade-in">
 
           {/* Page Header */}
           <div className="mb-10 text-center">
@@ -299,24 +335,24 @@ const EventCheckout = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
                   <button
                     type="button"
-                    onClick={() => setPaymentMethod('card')}
+                    onClick={() => setPaymentMethod('stripe')}
                     className={`flex items-center justify-between p-5 rounded-2xl border-2 transition-all ${
-                      paymentMethod === 'card'
+                      paymentMethod === 'stripe'
                         ? 'border-blue-600 bg-blue-50/30'
                         : 'border-gray-50 bg-white hover:border-gray-200'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <CreditCard className={`w-5 h-5 ${paymentMethod === 'card' ? 'text-blue-600' : 'text-gray-400'}`} />
+                      <CreditCard className={`w-5 h-5 ${paymentMethod === 'stripe' ? 'text-blue-600' : 'text-gray-400'}`} />
                       <div className="text-left">
-                        <p className={`text-sm font-black ${paymentMethod === 'card' ? 'text-blue-900' : 'text-gray-900'}`}>
+                        <p className={`text-sm font-black ${paymentMethod === 'stripe' ? 'text-blue-900' : 'text-gray-900'}`}>
                           Carte de crédit
                         </p>
                         <p className="text-[10px] text-gray-400 font-medium">Visa, Mastercard, AMEX</p>
                       </div>
                     </div>
-                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'card' ? 'border-blue-600' : 'border-gray-200'}`}>
-                      {paymentMethod === 'card' && <div className="w-2.5 h-2.5 bg-blue-600 rounded-full" />}
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'stripe' ? 'border-blue-600' : 'border-gray-200'}`}>
+                      {paymentMethod === 'stripe' && <div className="w-2.5 h-2.5 bg-blue-600 rounded-full" />}
                     </div>
                   </button>
 
@@ -345,7 +381,7 @@ const EventCheckout = () => {
                 </div>
 
                 {/* Card Fields */}
-                {paymentMethod === 'card' && (
+                {paymentMethod === 'stripe' && (
                   <div className="flex flex-col gap-5 animate-in fade-in slide-in-from-top-2 duration-300">
                     <div>
                       <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2">
@@ -486,212 +522,6 @@ const EventCheckout = () => {
                   </p>
                 </div>
               </form>
-            </div>
-
-            {/* Card Droite : Paiement */}
-            <div className="bg-white rounded-[24px] p-8 lg:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.02)] border border-gray-100 flex flex-col min-h-[420px]">
-              {/* Titre carte */}
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-12 h-12 bg-[#EEF2F6] rounded-[14px] flex items-center justify-center text-[#4B5563] shrink-0">
-                  <Wallet className="w-6 h-6" />
-                </div>
-                <h2 className="text-[20px] font-bold text-[#111111]">
-                  Paiement
-                </h2>
-              </div>
-
-              <div className="space-y-4 mb-10">
-                {/* Radio PayPal */}
-                <div
-                  className={`rounded-[16px] border-[1.5px] transition-all overflow-hidden ${
-                    paymentMethod === "paypal"
-                      ? "border-[#0057FF] bg-[#F4F8FF]"
-                      : "border-gray-100 hover:border-gray-200 bg-white"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod("paypal")}
-                    className="w-full flex items-center justify-between p-5"
-                  >
-                    <div className="flex items-center gap-4">
-                      <img
-                        src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg"
-                        alt="PayPal"
-                        className="h-[22px] object-contain"
-                      />
-                      <div className="text-left ml-2">
-                        <h3 className="font-bold text-[#111111] text-[15px] leading-tight mb-1">
-                          PayPal
-                        </h3>
-                        <p className="text-[13px] text-gray-500 leading-tight">
-                          Rapide et sécurisé
-                        </p>
-                      </div>
-                    </div>
-                    {/* Custom radio button */}
-                    <div
-                      className={`w-[22px] h-[22px] rounded-full border-2 flex items-center justify-center shrink-0 ${
-                        paymentMethod === "paypal"
-                          ? "border-[#0057FF]"
-                          : "border-gray-300"
-                      }`}
-                    >
-                      {paymentMethod === "paypal" && (
-                        <div className="w-[10px] h-[10px] bg-[#0057FF] rounded-full" />
-                      )}
-                    </div>
-                  </button>
-
-                  {/* Formulaire PayPal */}
-                  {paymentMethod === "paypal" && (
-                    <div className="px-5 pb-5 animate-in slide-in-from-top-2 duration-300">
-                      <label className="block text-[13px] font-bold text-[#111111] mb-2">
-                        Adresse email PayPal
-                      </label>
-                      <input
-                        type="email"
-                        placeholder="votre@paypal.com"
-                        className="w-full h-[46px] bg-white border border-gray-200 rounded-xl px-4 text-[15px] text-[#111111] placeholder:text-gray-400 focus:outline-none focus:border-[#0057FF] focus:ring-1 focus:ring-[#0057FF] transition-all shadow-sm"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* Radio Stripe */}
-                <div
-                  className={`rounded-[16px] border-[1.5px] transition-all overflow-hidden ${
-                    paymentMethod === "stripe"
-                      ? "border-[#0057FF] bg-[#F4F8FF]"
-                      : "border-gray-100 hover:border-gray-200 bg-white"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod("stripe")}
-                    className="w-full flex items-center justify-between p-5"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="text-gray-500">
-                        <CreditCard strokeWidth={2} className="w-6 h-6" />
-                      </div>
-                      <div className="text-left">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-bold text-[#111111] text-[15px] leading-tight">
-                            Carte de crédit
-                          </h3>
-                          <div className="flex items-center gap-1.5 ml-1">
-                            <img
-                              src="https://www.logo.wine/a/logo/Visa_Inc./Visa_Inc.-Logo.wine.svg"
-                              alt="Visa"
-                              className="h-5 object-contain"
-                            />
-                            <img
-                              src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg"
-                              alt="Mastercard"
-                              className="h-5 object-contain"
-                            />
-                          </div>
-                        </div>
-                        <p className="text-[13px] text-gray-500 leading-tight">
-                          Paiement sécurisé via Stripe
-                        </p>
-                      </div>
-                    </div>
-                    {/* Custom radio button */}
-                    <div
-                      className={`w-[22px] h-[22px] rounded-full border-2 flex items-center justify-center shrink-0 ${
-                        paymentMethod === "stripe"
-                          ? "border-[#0057FF]"
-                          : "border-gray-300"
-                      }`}
-                    >
-                      {paymentMethod === "stripe" && (
-                        <div className="w-[10px] h-[10px] bg-[#0057FF] rounded-full" />
-                      )}
-                    </div>
-                  </button>
-
-                  {/* Formulaire Stripe */}
-                  {paymentMethod === "stripe" && (
-                    <div className="px-5 pb-5 animate-in slide-in-from-top-2 duration-300 space-y-4">
-                      <div>
-                        <label className="block text-[13px] font-bold text-[#111111] mb-2">
-                          Numéro de carte
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="1234 5678 9012 3456"
-                          maxLength="19"
-                          className="w-full h-[46px] bg-white border border-gray-200 rounded-xl px-4 text-[15px] tracking-widest text-[#111111] placeholder:text-gray-300 focus:outline-none focus:border-[#0057FF] focus:ring-1 focus:ring-[#0057FF] transition-all shadow-sm"
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-[13px] font-bold text-[#111111] mb-2">
-                            Date d'expiration
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="MM/AA"
-                            maxLength="5"
-                            className="w-full h-[46px] bg-white border border-gray-200 rounded-xl px-4 text-[15px] text-[#111111] placeholder:text-gray-400 focus:outline-none focus:border-[#0057FF] focus:ring-1 focus:ring-[#0057FF] transition-all shadow-sm"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[13px] font-bold text-[#111111] mb-2">
-                            CVV
-                          </label>
-                          <input
-                            type="text"
-                            placeholder="123"
-                            maxLength="3"
-                            className="w-full h-[46px] bg-white border border-gray-200 rounded-xl px-4 text-[15px] text-[#111111] placeholder:text-gray-400 focus:outline-none focus:border-[#0057FF] focus:ring-1 focus:ring-[#0057FF] transition-all shadow-sm"
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <label className="block text-[13px] font-bold text-[#111111] mb-2">
-                          Nom sur la carte
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Moaad LEBOUY"
-                          className="w-full h-[46px] bg-white border border-gray-200 rounded-xl px-4 text-[15px] text-[#111111] placeholder:text-gray-400 focus:outline-none focus:border-[#0057FF] focus:ring-1 focus:ring-[#0057FF] transition-all shadow-sm"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-auto">
-                {/* Bouton Procéder */}
-                <button
-                  onClick={handleSubmit}
-                  disabled={submitting}
-                  className="w-full bg-[#0057FF] hover:bg-[#004BE6] text-white font-bold py-[18px] px-6 rounded-[16px] transition-all shadow-[0_8px_20px_-6px_rgba(0,87,255,0.4)] hover:-translate-y-0.5 disabled:opacity-70 disabled:hover:translate-y-0 flex items-center justify-center group"
-                >
-                  {submitting ? (
-                    <span className="inline-block w-[22px] h-[22px] border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
-                  ) : (
-                    <>
-                      Procéder au paiement
-                      <ArrowRight
-                        strokeWidth={2.5}
-                        className="w-[18px] h-[18px] ml-2 group-hover:translate-x-1 transition-transform"
-                      />
-                    </>
-                  )}
-                </button>
-
-                <div className="flex items-center justify-center gap-2 mt-5 text-gray-400">
-                  <Lock strokeWidth={2.5} className="w-[13px] h-[13px]" />
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#6B7280]">
-                    Paiement 100% sécurisé
-                  </span>
-                </div>
-              </div>
             </div>
           </div>
         </div>
