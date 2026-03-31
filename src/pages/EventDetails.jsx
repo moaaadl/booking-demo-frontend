@@ -41,8 +41,7 @@ const EventDetails = () => {
         const response = await httpClient.get(`/events/${id}`);
         const data = response.data.data || response.data;
         setEventData(data);
-      } catch (err) {
-        console.error("Erreur", err);
+      } catch {
         const msg = "Impossible de charger les détails de l'événement.";
         setError(msg);
         setToast({ type: "error", message: msg });
@@ -179,7 +178,7 @@ const EventDetails = () => {
                 center={[lat, lng]} 
                 zoom={14} 
                 scrollWheelZoom={false} 
-                className="w-full h-full grayscale"
+                className="w-full h-full"
               >
                 <TileLayer
                   attribution='&copy; OpenStreetMap'

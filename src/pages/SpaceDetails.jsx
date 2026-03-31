@@ -90,8 +90,7 @@ const SpaceDetails = () => {
         const response = await httpClient.get(`/spaces/${id}`);
         const data = response.data.data || response.data;
         setSpace({ ...mockSpace, ...data });
-      } catch (err) {
-        console.error("API error, using mock data for demo", err);
+      } catch {
         setSpace(mockSpace);
         setToast({
           type: "error",
@@ -106,8 +105,8 @@ const SpaceDetails = () => {
         const response = await httpClient.get(`/spaces/${id}/booked-dates`);
         const datesArray = response.data?.data || response.data || [];
         setBookedDates(Array.isArray(datesArray) ? datesArray : []);
-      } catch (err) {
-        console.error("Could not fetch booked dates", err);
+      } catch {
+        // booked dates unavailable; date conflict check skipped
       }
     };
     fetchSpace();
@@ -280,7 +279,7 @@ const SpaceDetails = () => {
                     center={[space.lat, space.lng]}
                     zoom={15}
                     scrollWheelZoom={false}
-                    className="w-full h-full grayscale"
+                    className="w-full h-full"
                   >
                     <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
                     <Marker position={[space.lat, space.lng]}>
