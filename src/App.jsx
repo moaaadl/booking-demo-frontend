@@ -10,10 +10,14 @@ import EventCheckout from "./pages/EventCheckout";
 import GoogleCallback from "./pages/Auth/GoogleCallback";
 import AdminDashboard from "./pages/Admin/Dashboard";
 import OrganizerDashboard from "./pages/Organizer/Dashboard";
+import OrganizerLayout from "./components/layouts/OrganizerLayout";
 import Profile from "./Profile";
 import MyReservations from "./pages/MyReservations";
 import ForgotPassword from "./ForgotPassword";
 import ResetPassword from "./ResetPassword";
+import MyEvents from "./pages/Organizer/MyEvents";
+import CreateEvent from "./pages/Organizer/CreateEvent";
+import Participants from "./pages/Organizer/Participants";
 import { getAuthToken } from "@/lib/api";
 import "./index.css";
 
@@ -117,10 +121,15 @@ function App() {
           path="/organisateur"
           element={
             <ProtectedRoute>
-              <OrganizerDashboard />
+              <OrganizerLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<OrganizerDashboard />} />
+          <Route path="events" element={<MyEvents />} />
+          <Route path="participants" element={<Participants />} />
+          <Route path="create" element={<CreateEvent />} />
+        </Route>
         <Route
           path="/forgot-password"
           element={
