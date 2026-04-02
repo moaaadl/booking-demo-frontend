@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Users, CheckCircle, Clock, XCircle, Eye, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
+import { Search, Users, CheckCircle, Clock, XCircle, Eye, ChevronLeft, ChevronRight, Filter, Download } from 'lucide-react';
 import api from '@/lib/api';
 
 const Participants = () => {
   const [data, setData] = useState({ participants: [], meta: null, stats: null, events: [] });
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -87,14 +88,67 @@ const Participants = () => {
     ));
   };
 
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const queryParams = new URLSearchParams({
+        status: statusFilter,
+        event_id: eventFilter,
+        search: debouncedSearch
+      });
+      const response = await api.get(`/organizer/participants/export?${queryParams.toString()}`, {
+        responseType: 'blob'
+      });
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      
+      const contentDisposition = response.headers['content-disposition'];
+      let filename = 'participants.csv';
+      if (contentDisposition) {
+        const match = contentDisposition.match(/filename="?([^"]+)"?/);
+        if (match && match.length === 2) {
+          filename = match[1];
+        } else if (contentDisposition.includes('filename=')) {
+          filename = contentDisposition.split('filename=')[1].split(';')[0];
+        }
+      }
+      
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Failed to export participants", error);
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="p-8 lg:p-10 min-h-full flex flex-col">
       <div className="max-w-7xl mx-auto w-full flex-1 flex flex-col">
         
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Participants</h1>
-          <p className="text-sm text-gray-400 mt-1">Gérez vos réservations, billets et participants en temps réel.</p>
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Participants</h1>
+            <p className="text-sm text-gray-400 mt-1">Gérez vos réservations, billets et participants en temps réel.</p>
+          </div>
+          <button
+            onClick={handleExport}
+            disabled={exporting}
+            className="h-10 px-4 bg-white hover:bg-gray-50 border border-gray-200 text-sm font-bold text-slate-700 rounded-xl shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-70 disabled:pointer-events-none"
+          >
+            {exporting ? (
+              <div className="w-4 h-4 border-2 border-slate-300 border-t-slate-700 rounded-full animate-spin"></div>
+            ) : (
+              <Download className="w-4 h-4 text-slate-500" />
+            )}
+            Exporter CSV
+          </button>
         </div>
 
         {/* KPI Cards */}

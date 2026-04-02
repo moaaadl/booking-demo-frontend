@@ -11,6 +11,7 @@ import GoogleCallback from "./pages/Auth/GoogleCallback";
 import AdminDashboard from "./pages/Admin/Dashboard";
 import OrganizerDashboard from "./pages/Organizer/Dashboard";
 import OrganizerLayout from "./components/layouts/OrganizerLayout";
+import OrganizerProfile from "./pages/Organizer/Profile";
 import Profile from "./Profile";
 import MyReservations from "./pages/MyReservations";
 import ForgotPassword from "./ForgotPassword";
@@ -129,6 +130,7 @@ function App() {
           <Route path="events" element={<MyEvents />} />
           <Route path="participants" element={<Participants />} />
           <Route path="create" element={<CreateEvent />} />
+          <Route path="profil" element={<OrganizerProfile />} />
         </Route>
         <Route
           path="/forgot-password"
