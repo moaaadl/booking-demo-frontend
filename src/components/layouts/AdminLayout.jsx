@@ -8,11 +8,8 @@ import {
   UserCircle, 
   HelpCircle, 
   LogOut, 
-  Menu, 
-  X, 
-  Search, 
-  Bell, 
-  Settings 
+  X,
+  Menu
 } from 'lucide-react';
 
 /**
@@ -61,36 +58,37 @@ const AdminLayout = ({ children }) => {
   };
 
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden">
+    <div className="flex h-screen bg-[#FAFAFA] overflow-hidden font-sans">
       {/* Sidebar */}
       <aside 
         className={`
           fixed lg:static inset-y-0 left-0 z-50
           flex flex-col
-          bg-[#1e1e2e] text-white
+          bg-white border-r border-gray-100 drop-shadow-sm
           transition-transform duration-300 ease-in-out
           ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-          ${isSidebarOpen ? 'w-64' : 'lg:w-64'}
+          ${isSidebarOpen ? 'w-[260px]' : 'lg:w-[260px]'}
         `}
       >
         {/* Logo */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-700">
-          <div>
-            <h1 className="text-2xl font-bold tracking-wide">EVENTIFY</h1>
-            <span className="inline-block mt-1 px-2 py-0.5 text-xs font-semibold bg-red-600 rounded">
-              ADMIN
-            </span>
+        <div className="px-6 py-7 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-[#0088FF] text-white flex items-center justify-center rounded font-bold">E</div>
+            <div className="flex flex-col">
+              <span className="text-[18px] font-bold text-slate-900 tracking-tight leading-none">Eventify</span>
+              <span className="text-[10px] font-bold text-red-500 tracking-widest mt-1 uppercase">Admin Portal</span>
+            </div>
           </div>
           <button
             onClick={() => setIsSidebarOpen(false)}
-            className="lg:hidden text-gray-400 hover:text-white"
+            className="lg:hidden text-gray-400 hover:text-slate-800"
           >
             <X size={24} />
           </button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+        <nav className="flex-1 px-4 py-2 space-y-1 overflow-y-auto">
           {navLinks.map((link) => {
             const Icon = link.icon;
             return (
@@ -98,38 +96,44 @@ const AdminLayout = ({ children }) => {
                 key={link.path}
                 to={link.path}
                 className={`
-                  flex items-center gap-3 px-4 py-3 rounded-lg
-                  transition-colors duration-200
+                  flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-semibold transition-all duration-200 relative group
                   ${
                     isActive(link.path)
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                      ? 'bg-blue-50 text-[#0088FF]'
+                      : 'text-gray-500 hover:bg-gray-50 hover:text-slate-800'
                   }
                 `}
               >
-                <Icon size={20} />
-                <span className="font-medium">{link.label}</span>
+                {isActive(link.path) && (
+                  <div className="absolute left-0 top-1/4 bottom-1/4 w-[3px] bg-[#0088FF] rounded-r-full" />
+                )}
+                <Icon size={20} className={isActive(link.path) ? 'text-[#0088FF]' : 'text-gray-400'} />
+                <span className="flex-1">{link.label}</span>
               </Link>
             );
           })}
         </nav>
 
         {/* Footer Sidebar */}
-        <div className="px-4 py-4 border-t border-gray-700 space-y-2">
-          <Link
-            to="/admin/help"
-            className="flex items-center gap-3 px-4 py-2 text-gray-300 hover:bg-gray-700 hover:text-white rounded-lg transition-colors"
-          >
-            <HelpCircle size={20} />
-            <span className="font-medium">Aide</span>
-          </Link>
+        <div className="p-4 border-t border-gray-100 space-y-2">
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-2 w-full text-left text-red-400 hover:bg-red-600 hover:text-white rounded-lg transition-colors"
+            className="flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-semibold text-gray-500 w-full hover:bg-red-50 hover:text-red-600 transition-colors"
           >
-            <LogOut size={20} />
+            <LogOut size={20} className="w-4 h-4 text-gray-400" />
             <span className="font-medium">Déconnexion</span>
           </button>
+
+          {/* Avatar Profile (mimicking Organizer style) */}
+          <div className="flex items-center gap-3 px-4 py-3 mt-2 bg-gray-50 rounded-xl border border-gray-100/50">
+            <div className="w-9 h-9 bg-red-100 border border-red-200 rounded-full flex items-center justify-center text-red-600 text-xs font-bold shrink-0">
+              AD
+            </div>
+            <div className="flex flex-col overflow-hidden">
+              <span className="text-[13px] font-bold text-slate-900 truncate">Administrateur</span>
+              <span className="text-[11px] text-gray-500 font-medium truncate">admin@eventify.com</span>
+            </div>
+          </div>
         </div>
       </aside>
 
@@ -142,57 +146,19 @@ const AdminLayout = ({ children }) => {
       )}
 
       {/* Contenu principal */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top Bar */}
-        <header className="bg-white border-b border-gray-200 px-6 py-4">
-          <div className="flex items-center justify-between">
-            {/* Bouton menu mobile + recherche */}
-            <div className="flex items-center gap-4 flex-1">
-              <button
-                onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className="lg:hidden text-gray-600 hover:text-gray-900"
-              >
-                <Menu size={24} />
-              </button>
-              
-              {/* Barre de recherche */}
-              <div className="relative flex-1 max-w-md">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                <input
-                  type="text"
-                  placeholder="Rechercher..."
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-            </div>
-
-            {/* Icônes droite */}
-            <div className="flex items-center gap-4">
-              {/* Notifications */}
-              <button className="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
-                <Bell size={22} />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-              </button>
-
-              {/* Paramètres */}
-              <button className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
-                <Settings size={22} />
-              </button>
-
-              {/* Avatar admin */}
-              <Link to="/admin/profile">
-                <div className="flex items-center gap-2 cursor-pointer">
-                  <div className="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-white font-semibold">
-                    A
-                  </div>
-                </div>
-              </Link>
-            </div>
-          </div>
-        </header>
-
+      <div className="flex-1 flex flex-col overflow-hidden relative">
+        {/* Mobile Menu Button (when sidebar is closed) */}
+        {!isSidebarOpen && (
+          <button
+            onClick={() => setIsSidebarOpen(true)}
+            className="lg:hidden absolute top-4 left-4 z-50 p-2 bg-white rounded-md shadow-sm text-gray-600 border border-gray-200"
+          >
+            <Menu size={20} />
+          </button>
+        )}
+        
         {/* Zone de contenu */}
-        <main className="flex-1 overflow-y-auto p-6 bg-gray-50">
+        <main className="flex-1 overflow-y-auto p-6 bg-[#FAFAFA]">
           {children}
         </main>
       </div>
