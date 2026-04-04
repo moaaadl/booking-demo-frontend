@@ -1,14 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import httpClient from "@/api/httpClient";
+import httpClient from "@/lib/api";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { Calendar } from "@/components/ui/calendar";
 import {
   MapPin,
   Wifi,
   Snowflake,
   Coffee,
-  Calendar,
+  Calendar as CalendarIcon,
   Info,
   ChevronDown,
   Lock,
@@ -55,9 +56,24 @@ const SpaceDetails = () => {
   const [startDate, setStartDate] = useState(getTodayDate());
   const [duration, setDuration] = useState(1);
   const [submitting, setSubmitting] = useState(false);
+  // eslint-disable-next-line no-unused-vars
   const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const calendarRef = useRef(null);
   const navigate = useNavigate();
+
+  // Close calendar on click outside
+  useEffect(() => {
+    if (!calendarOpen) return;
+    const handleClick = (e) => {
+      if (calendarRef.current && !calendarRef.current.contains(e.target)) {
+        setCalendarOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [calendarOpen]);
 
   useEffect(() => {
     if (!toast) return;
@@ -162,11 +178,52 @@ const SpaceDetails = () => {
 
   if (loading || !space) {
     return (
-      <div className="min-h-screen bg-white flex flex-col">
+      <div className="h-screen bg-white flex flex-col overflow-hidden">
         <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-        </div>
+        <main className="flex-1 overflow-y-auto">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            {/* Hero skeleton */}
+            <div className="w-full h-[400px] md:h-[550px] rounded-3xl bg-gray-100 relative overflow-hidden mb-10">
+              <div className="skeleton-shimmer" />
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+              <div className="lg:col-span-8 space-y-6">
+                <div className="h-5 bg-gray-100 rounded-lg w-32 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                <div className="h-10 bg-gray-100 rounded-xl w-[70%] relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                <div className="h-4 bg-gray-100 rounded-md w-48 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                <div className="space-y-3 mt-8">
+                  <div className="h-4 bg-gray-100 rounded-md w-full relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="h-4 bg-gray-100 rounded-md w-[85%] relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="h-4 bg-gray-100 rounded-md w-[70%] relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                </div>
+                <div className="grid grid-cols-3 gap-6 mt-6">
+                  {[1,2,3].map(i => (
+                    <div key={i} className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                      <div className="space-y-2 flex-1">
+                        <div className="h-3 bg-gray-100 rounded w-16 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                        <div className="h-4 bg-gray-100 rounded w-24 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="h-[300px] bg-gray-100 rounded-3xl relative overflow-hidden mt-8"><div className="skeleton-shimmer" /></div>
+              </div>
+              <div className="lg:col-span-4">
+                <div className="bg-white border border-gray-100 rounded-[32px] p-8 space-y-6">
+                  <div className="h-8 bg-gray-100 rounded-lg w-40 relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  <div className="space-y-3">
+                    <div className="h-4 bg-gray-100 rounded w-full relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                    <div className="h-4 bg-gray-100 rounded w-full relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                  </div>
+                  <div className="h-14 bg-gray-100 rounded-2xl relative overflow-hidden"><div className="skeleton-shimmer" /></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
       </div>
     );
   }
@@ -199,7 +256,7 @@ const SpaceDetails = () => {
       )}
 
       <main className="flex-1 overflow-y-auto w-full flex flex-col">
-        <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 mb-12">
+        <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 mb-12 card-fade-in">
           {/* Hero Section */}
           <section className="relative w-full h-[400px] md:h-[550px] rounded-3xl overflow-hidden shadow-sm mb-10">
             <img
@@ -281,7 +338,10 @@ const SpaceDetails = () => {
                     scrollWheelZoom={false}
                     className="w-full h-full"
                   >
-                    <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                    <TileLayer
+                      attribution='&copy; <a href="https://carto.com/">CARTO</a>'
+                      url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                    />
                     <Marker position={[space.lat, space.lng]}>
                       <Popup>{space.title}</Popup>
                     </Marker>
@@ -306,7 +366,7 @@ const SpaceDetails = () => {
 
             {/* Right Column (Booking Card) */}
             <div className="lg:col-span-4 lg:sticky lg:top-8">
-              <div className="bg-white border border-gray-100 rounded-[32px] p-8 shadow-[0_10px_40px_-5px_rgba(0,0,0,0.04)]">
+              <div className="bg-white border border-gray-100 rounded-[32px] p-8 shadow-[0_10px_40px_-5px_rgba(0,0,0,0.04)] relative">
                 <div className="flex items-baseline gap-1 mb-8">
                   <span className="text-3xl font-black text-gray-900 tracking-tight">
                     {space.price_per_day} MAD
@@ -317,30 +377,64 @@ const SpaceDetails = () => {
                 </div>
 
                 <div className="space-y-6 mb-8">
-                  {/* Date Input */}
-                  <div className="space-y-2">
+                  {/* Date Input with Calendar Popover */}
+                  <div className="space-y-2" ref={calendarRef}>
                     <label className="text-[10px] font-bold text-gray-400 uppercase tracking-widest pl-1">
                       DATE DE DÉBUT
                     </label>
-                    <div className="relative group">
-                      <input
-                        type="date"
-                        value={startDate}
-                        min={getTodayDate()}
-                        onChange={(e) => {
-                          const selected = e.target.value;
-                          const today = getTodayDate();
-                          if (selected < today || bookedDates.includes(selected)) {
-                            setToast({ type: "error", message: "Cette date n'est pas disponible" });
-                            return;
-                          }
-                          setStartDate(selected);
-                          setError(null);
-                        }}
-                        className="w-full h-14 bg-slate-50 border-none rounded-2xl px-5 text-sm font-semibold text-gray-700 outline-none focus:ring-2 focus:ring-blue-100 transition-all appearance-none cursor-pointer"
-                        placeholder="mm/dd/yyyy"
-                      />
-                      <Calendar className="absolute right-5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300 pointer-events-none group-focus-within:text-blue-500 transition-colors" />
+                    <button
+                      type="button"
+                      onClick={() => setCalendarOpen(!calendarOpen)}
+                      className={`w-full h-14 bg-slate-50 rounded-2xl px-5 text-sm font-semibold text-left outline-none focus:ring-2 focus:ring-blue-100 transition-all cursor-pointer flex items-center justify-between ${
+                        calendarOpen ? "ring-2 ring-blue-100" : ""
+                      }`}
+                    >
+                      <span className={startDate ? "text-gray-700" : "text-gray-400"}>
+                        {startDate
+                          ? new Date(startDate + "T00:00:00").toLocaleDateString("fr-FR", {
+                              day: "numeric",
+                              month: "long",
+                              year: "numeric",
+                            })
+                          : "Sélectionner une date"}
+                      </span>
+                      <CalendarIcon className={`w-4 h-4 transition-colors ${
+                        calendarOpen ? "text-blue-500" : "text-gray-300"
+                      }`} />
+                    </button>
+
+                    {/* Calendar Dropdown */}
+                    <div
+                      className={`absolute left-0 right-0 z-50 mt-2 transition-all duration-300 origin-top ${
+                        calendarOpen
+                          ? "opacity-100 scale-100 translate-y-0"
+                          : "opacity-0 scale-95 -translate-y-2 pointer-events-none"
+                      }`}
+                    >
+                      <div className="bg-white rounded-2xl shadow-[0_16px_48px_-12px_rgba(0,0,0,0.15)] border border-gray-100 p-4">
+                        <Calendar
+                          selected={startDate ? new Date(startDate + "T00:00:00") : undefined}
+                          onSelect={(date) => {
+                            if (date) {
+                              const y = date.getFullYear();
+                              const m = String(date.getMonth() + 1).padStart(2, "0");
+                              const d = String(date.getDate()).padStart(2, "0");
+                              const formatted = `${y}-${m}-${d}`;
+                              setStartDate(formatted);
+                              setError(null);
+                            }
+                            setCalendarOpen(false);
+                          }}
+                          disabled={(date) => {
+                            const y = date.getFullYear();
+                            const m = String(date.getMonth() + 1).padStart(2, "0");
+                            const d = String(date.getDate()).padStart(2, "0");
+                            const formatted = `${y}-${m}-${d}`;
+                            const today = getTodayDate();
+                            return formatted < today || bookedDates.includes(formatted);
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
 

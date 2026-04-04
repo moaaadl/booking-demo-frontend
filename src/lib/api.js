@@ -2,12 +2,22 @@ import axios from "axios";
 
 const TOKEN_KEYS = ["eventefy_token", "token", "authToken", "accessToken"];
 
-const getToken = () => {
+export const getAuthToken = () => {
   for (const key of TOKEN_KEYS) {
     const value = localStorage.getItem(key);
-    if (value && value !== "undefined" && value !== "null") return value;
+    if (value && value !== "undefined" && value !== "null") {
+      return value;
+    }
   }
-  return null;
+  return "";
+};
+
+export const setAuthToken = (token) => {
+  if (!token) {
+    TOKEN_KEYS.forEach((key) => localStorage.removeItem(key));
+    return;
+  }
+  localStorage.setItem("eventefy_token", token);
 };
 
 const api = axios.create({
@@ -20,7 +30,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = getToken();
+  const token = getAuthToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
