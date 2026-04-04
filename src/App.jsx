@@ -9,6 +9,11 @@ import SpaceCheckout from "./pages/SpaceCheckout";
 import EventCheckout from "./pages/EventCheckout";
 import GoogleCallback from "./pages/Auth/GoogleCallback";
 import AdminDashboard from "./pages/Admin/Dashboard";
+import AdminLayout from "./layouts/AdminLayout";
+import Events from "./pages/Admin/AdminEvents";
+import Users from "./pages/Admin/AdminUsers";
+import Bookings from "./pages/Admin/AdminReservations";
+import AdminProfile from "./pages/Admin/AdminProfile";
 import OrganizerDashboard from "./pages/Organizer/Dashboard";
 import OrganizerLayout from "./components/layouts/OrganizerLayout";
 import OrganizerProfile from "./pages/Organizer/Profile";
@@ -119,10 +124,18 @@ function App() {
           path="/admin"
           element={
             <ProtectedRoute>
-              <AdminDashboard />
+              <AdminLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboard />} />
+          <Route path="events" element={<Events />} />
+          <Route path="users" element={<Users />} />
+          <Route path="bookings" element={<Bookings />} />
+          <Route path="reservations" element={<Bookings />} />
+          <Route path="profile" element={<AdminProfile />} />
+        </Route>
         <Route
           path="/organisateur"
           element={
