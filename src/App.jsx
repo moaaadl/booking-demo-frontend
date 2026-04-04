@@ -18,7 +18,12 @@ import ForgotPassword from "./ForgotPassword";
 import ResetPassword from "./ResetPassword";
 import MyEvents from "./pages/Organizer/MyEvents";
 import CreateEvent from "./pages/Organizer/CreateEvent";
+import MySpaces from "./pages/Organizer/MySpaces";
+import CreateSpace from "./pages/Organizer/CreateSpace";
 import Participants from "./pages/Organizer/Participants";
+import Payments from "./pages/Organizer/Payments";
+import Notifications from "./pages/Organizer/Notifications";
+import CheckIn from "./pages/Organizer/CheckIn";
 import { getAuthToken } from "@/lib/api";
 import "./index.css";
 
@@ -128,7 +133,12 @@ function App() {
         >
           <Route index element={<OrganizerDashboard />} />
           <Route path="events" element={<MyEvents />} />
+          <Route path="spaces" element={<MySpaces />} />
+          <Route path="create-space" element={<CreateSpace />} />
           <Route path="participants" element={<Participants />} />
+          <Route path="paiements" element={<Payments />} />
+          <Route path="notifications" element={<Notifications />} />
+          <Route path="check-in" element={<CheckIn />} />
           <Route path="create" element={<CreateEvent />} />
           <Route path="profil" element={<OrganizerProfile />} />
         </Route>
