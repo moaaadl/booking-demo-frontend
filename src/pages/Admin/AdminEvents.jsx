@@ -170,7 +170,7 @@ const AdminEvents = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-600">
-                      {event.organisateur?.user?.name || 'N/A'}
+                      {event.organisateur?.name || 'N/A'}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-600">
                       {event.date_debut
