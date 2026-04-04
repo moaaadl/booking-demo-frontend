@@ -16,7 +16,7 @@ import api from '@/lib/api';
  * Tableau de bord administrateur.
  *
  * Affiche 4 KPIs avec leurs variations mensuelles (↑ vert / ↓ rouge),
- * les événements récents depuis l'API, et un bouton "+ Créer un événement".
+ * les événements récents depuis l'API.
  *
  * La sidebar et la topbar sont gérées par AdminLayout.
  * Ce composant rend uniquement le contenu de page.
@@ -314,15 +314,6 @@ const AdminDashboard = () => {
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Tableau de bord</h1>
           <p className="text-sm text-gray-400 mt-1">Vue d'ensemble de la plateforme Eventify.</p>
         </div>
-
-        {/* Bouton bleu "+ Créer un événement" — haut droite */}
-        <Link
-          to="/organisateur/create"
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#0088FF] text-white rounded-lg text-sm font-medium hover:bg-blue-600 transition-colors shadow-sm"
-        >
-          <Plus size={18} />
-          <span>Créer un événement</span>
-        </Link>
       </div>
 
       {/* ========== 4 CARTES KPI ========== */}
