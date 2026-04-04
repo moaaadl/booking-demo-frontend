@@ -67,18 +67,29 @@ const OrganizerDashboard = () => {
     }
 
     return recentEvents.map(({ id, thumbnail, name, city, date, revenue, status, statusColor }) => (
-      <div key={id} className="flex flex-col sm:flex-row sm:items-center justify-between py-3 border-b border-gray-50 last:border-0 gap-3">
-        <div className="flex items-center gap-3">
-          <img src={thumbnail} alt={name} className="w-10 h-10 rounded-lg object-cover border border-gray-100 shrink-0" />
-          <div>
-            <div className="text-[13px] font-bold text-slate-800 tracking-tight leading-tight line-clamp-1">{name}</div>
-            <div className="text-[11px] text-gray-400 mt-0.5">{city} • {date}</div>
+      <div key={id} className="flex flex-col sm:flex-row sm:items-center justify-between py-4 border-b border-gray-50 last:border-0 gap-4 group hover:bg-gray-50/50 -mx-2 px-2 rounded-xl transition-colors">
+        <div className="flex items-center gap-4">
+          <div className="relative shrink-0">
+             <img src={thumbnail} alt={name} className="w-12 h-12 rounded-[14px] object-cover border border-gray-100 shadow-sm" />
+             <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-white rounded-full flex items-center justify-center border border-gray-100 shadow-sm">
+                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: statusColor }} />
+             </div>
+          </div>
+          <div className="min-w-0">
+            <div className="text-[14px] font-black text-slate-900 tracking-tight leading-tight line-clamp-1 group-hover:text-[#0088FF] transition-colors">{name}</div>
+            <div className="text-[11px] font-bold text-gray-400 mt-1 uppercase tracking-widest flex items-center gap-2">
+              <span>{city}</span>
+              <span className="w-1 h-1 rounded-full bg-gray-200" />
+              <span>{date}</span>
+            </div>
           </div>
         </div>
-        <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto shrink-0 mt-1 sm:mt-0">
-          <span className="text-[13px] font-bold text-slate-700">{(revenue || 0).toLocaleString()} MAD</span>
-          <span className="text-[10px] font-bold px-2 py-1 flex items-center gap-1.5 rounded-md tracking-wide" style={{ color: statusColor, backgroundColor: `${statusColor}15` }}>
-            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: statusColor }}></span>
+        <div className="flex items-center justify-between sm:justify-end gap-5 w-full sm:w-auto shrink-0 mt-1 sm:mt-0">
+          <div className="flex flex-col items-end">
+            <span className="text-[15px] font-black text-slate-800">{(revenue || 0).toLocaleString()} MAD</span>
+            <span className="text-[9px] font-bold text-gray-300 uppercase tracking-widest leading-none mt-1">Revenu</span>
+          </div>
+          <span className="text-[9px] font-black px-3 py-1.5 flex items-center gap-1.5 rounded-lg tracking-widest uppercase shadow-sm border border-gray-100 bg-white" style={{ color: statusColor }}>
             {status}
           </span>
         </div>
@@ -135,15 +146,20 @@ const OrganizerDashboard = () => {
       { label: 'Taux de conversion', value: `${conversion_rate || '0'}%`, change: '+2.1% cette semaine', color: '#8B5CF6', bgColor: '#F5F3FF', icon: '⚡', up: true },
     ];
 
-    return kpis.map(({ label, value, change, bgColor, icon, up }) => (
-      <div key={label} className="bg-white rounded-xl border border-gray-100 p-5 shadow-sm shadow-gray-100/50">
-        <div className="w-10 h-10 rounded-lg flex items-center justify-center text-lg mb-3" style={{ backgroundColor: bgColor }}>
-          {icon}
+    return kpis.map(({ label, value, change, bgColor, icon, up, color }) => (
+      <div key={label} className="bg-white rounded-[22px] border border-gray-100 p-6 shadow-[0_2px_10px_rgba(30,41,59,0.02)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:-translate-y-1 transition-all duration-300 group cursor-default">
+        <div className="flex items-center justify-between mb-4">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl transition-transform group-hover:scale-110" style={{ backgroundColor: bgColor }}>
+            {icon}
+          </div>
+          <div className={`text-[10px] font-black px-2 py-1 rounded-lg uppercase tracking-wider ${up ? 'text-emerald-600 bg-emerald-50' : 'text-red-600 bg-red-50'}`}>
+            {up ? '↑' : '↓'} {change.split(' ')[0]}
+          </div>
         </div>
-        <div className="text-2xl font-bold text-slate-900 tracking-tight">{value}</div>
-        <div className="text-xs text-gray-400 mt-0.5">{label}</div>
-        <div className={`text-[11px] font-medium mt-2 flex items-center gap-1 ${up ? 'text-emerald-500' : 'text-red-500'}`}>
-          {up ? '↑' : '↓'} {change}
+        <div className="text-[26px] font-black text-slate-900 tracking-tight leading-none mb-1.5">{value}</div>
+        <div className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{label}</div>
+        <div className="mt-4 w-full h-1 bg-gray-50 rounded-full overflow-hidden">
+           <div className="h-full rounded-full transition-all duration-1000 ease-out" style={{ width: up ? '75%' : '40%', backgroundColor: color }} />
         </div>
       </div>
     ));
@@ -180,23 +196,44 @@ const OrganizerDashboard = () => {
           {renderKpiCards()}
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-100 p-6 mb-8 shadow-sm">
-          <div className="mb-4">
-            <h3 className="text-sm font-bold text-slate-900">Réservations</h3>
-            <p className="text-xs text-gray-400">6 derniers mois</p>
+        <div className="bg-white rounded-[24px] border border-gray-100 p-8 mb-8 shadow-[0_2px_15px_rgba(0,0,0,0.03)] animate-in slide-in-from-bottom-2 duration-500">
+          <div className="mb-8 flex items-center justify-between">
+            <div>
+              <h3 className="text-sm font-black text-slate-900 tracking-tight">Réservations</h3>
+              <p className="text-[11px] font-medium text-gray-400 mt-0.5">Analytique des 6 derniers mois</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <div className="w-2.5 h-2.5 rounded-full bg-[#0088FF]/20 border border-[#0088FF]" />
+                <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Tickets</span>
+              </div>
+            </div>
           </div>
-          <div className="h-48 flex items-end justify-between gap-3 px-4">
+          
+          <div className="h-56 flex items-end justify-between gap-4 px-2">
             {[
-              { month: 'Jan', height: '20%' },
-              { month: 'Fév', height: '50%' },
-              { month: 'Mar', height: '70%' },
-              { month: 'Avr', height: '40%' },
-              { month: 'Mai', height: '60%' },
-              { month: 'Jun', height: '85%' },
-            ].map(({ month, height }) => (
-              <div key={month} className="flex flex-col items-center gap-2 flex-1 group">
-                <div className="w-full bg-emerald-50 rounded-t-md transition-all duration-300 hover:bg-emerald-100 group-hover:-translate-y-1" style={{ height }}></div>
-                <span className="text-[11px] text-gray-400">{month}</span>
+              { month: 'Jan', height: '35%', val: 124 },
+              { month: 'Fév', height: '52%', val: 184 },
+              { month: 'Mar', height: '44%', val: 156 },
+              { month: 'Avr', height: '68%', val: 242 },
+              { month: 'Mai', height: '82%', val: 292 },
+              { month: 'Jun', height: '70%', val: 249 },
+            ].map(({ month, height, val }) => (
+              <div key={month} className="flex flex-col items-center gap-4 flex-1 group">
+                <div className="w-full relative">
+                   <div 
+                     className="absolute -top-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] font-black px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10"
+                   >
+                     {val} tickets
+                   </div>
+                   <div 
+                     className="w-full bg-[#0088FF]/5 rounded-t-xl transition-all duration-500 hover:bg-[#0088FF]/15 group-hover:shadow-[0_0_15px_rgba(0,136,255,0.1)] relative overflow-hidden" 
+                     style={{ height }}
+                   >
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0088FF] to-[#0088FF]/80 h-[4px] rounded-full opacity-60 group-hover:h-full transition-all duration-500" />
+                   </div>
+                </div>
+                <span className="text-[11px] font-black text-gray-400 group-hover:text-slate-900 transition-colors uppercase tracking-widest">{month}</span>
               </div>
             ))}
           </div>

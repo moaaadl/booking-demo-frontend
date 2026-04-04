@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { BadgeCheck, User as UserIcon, Lock, Bell, LogOut, Trash2, Mail, Phone, Globe, Shield, CalendarDays, Users, TrendingUp } from "lucide-react";
-import api from "@/lib/api";
-import { useNavigate } from "react-router-dom";
+import api, { setAuthToken } from "@/lib/api";
 
 const XIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -20,7 +19,6 @@ const OrganizerProfile = () => {
   const [saving, setSaving] = useState(false);
   const [savingPassword, setSavingPassword] = useState(false);
   const [toast, setToast] = useState(null);
-  const navigate = useNavigate();
 
   const [profileData, setProfileData] = useState({
     user: { id: null, name: "", email: "", phone: "", avatar: "" },
@@ -180,10 +178,16 @@ const OrganizerProfile = () => {
     } catch {
       // Ignore
     } finally {
+      // Clear all possible tokens and user data
+      setAuthToken(""); 
       localStorage.removeItem('token');
       localStorage.removeItem('user');
+      localStorage.removeItem('eventefy_token');
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('accessToken');
+      
       window.dispatchEvent(new Event("authChanged"));
-      navigate('/login');
+      window.location.href = '/login';
     }
   };
 

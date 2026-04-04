@@ -3,7 +3,13 @@ import { useParams, Link } from 'react-router-dom';
 import httpClient from '@/lib/api';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import { Calendar, MapPin, Ticket, Navigation, ChevronRight, User } from 'lucide-react';
+import { Calendar, MapPin, Ticket, Navigation, ChevronRight, User, Star } from 'lucide-react';
+
+const CheckIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34D399" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20 6L9 17l-5-5" />
+  </svg>
+);
 
 const XIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -25,9 +31,15 @@ L.Icon.Default.mergeOptions({
 const EventDetails = () => {
   const { id } = useParams();
   const [eventData, setEventData] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [toast, setToast] = useState(null);
+  
+  const [newReview, setNewReview] = useState({ rating: 5, comment: '' });
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [canReview, setCanReview] = useState(false);
 
   useEffect(() => {
     if (!toast) return;
@@ -50,8 +62,56 @@ const EventDetails = () => {
       }
     };
 
+    const fetchReviews = async () => {
+      setReviewsLoading(true);
+      try {
+        const res = await httpClient.get(`/events/${id}/reviews`);
+        setReviews(res.data.data || res.data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setReviewsLoading(false);
+      }
+    };
+
+    const checkReviewEligibility = async () => {
+      const token = localStorage.getItem('eventefy_token') || localStorage.getItem('token') || localStorage.getItem('authToken');
+      if (token) {
+        try {
+          const res = await httpClient.get(`/events/${id}/reviews/can-review`);
+          setCanReview(res.data.can_review);
+        } catch (err) {
+          console.error('Error checking review eligibility', err);
+        }
+      }
+    };
+
     fetchEvent();
+    fetchReviews();
+    checkReviewEligibility();
   }, [id]);
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    if (!newReview.rating) return;
+    setSubmittingReview(true);
+    try {
+      const res = await httpClient.post(`/events/${id}/reviews`, newReview);
+      setToast({ type: 'success', message: 'Avis ajouté avec succès !' });
+      // Prepend to reviews
+      setReviews(prev => [res.data.review, ...prev]);
+      setCanReview(false); // Hide form after submitting
+      setNewReview({ rating: 5, comment: '' });
+      // Ideally refetch event to update average rating, but we can skip it or do it if needed
+    } catch (err) {
+      setToast({ type: 'error', message: err.response?.data?.message || 'Erreur lors de l\'ajout de l\'avis.' });
+      if (err.response?.status === 400) {
+        setCanReview(false);
+      }
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -59,7 +119,7 @@ const EventDetails = () => {
         <Navbar />
         <main className="flex-1 overflow-y-auto">
           {/* Hero skeleton */}
-          <div className="w-full max-w-[1280px] mx-auto h-[450px] sm:h-[500px] lg:h-[550px] sm:rounded-3xl overflow-hidden sm:mt-4 bg-gray-100 relative">
+          <div className="w-full h-[480px] sm:h-[540px] lg:h-[600px] bg-gray-100 relative overflow-hidden">
             <div className="skeleton-shimmer" />
           </div>
           {/* Content skeleton */}
@@ -138,36 +198,47 @@ const EventDetails = () => {
           className="fixed right-7 top-24 bg-[#1d1d1f] text-white px-5 py-3.5 rounded-xl text-[13px] font-medium flex items-center gap-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.2)] z-[9999]"
           style={{ animation: "slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1)" }}
         >
-          <XIcon />
+          {toast.type === 'success' ? <CheckIcon /> : <XIcon />}
           {toast.message}
         </div>
       )}
 
       <main className="flex-1 overflow-y-auto flex flex-col">
         <div className="flex-1 pb-24 card-fade-in">
-        {/* Section Hero (Bannière Dynamique) */}
-        <section className="relative w-full max-w-[1280px] mx-auto h-[450px] sm:h-[500px] lg:h-[550px] rounded-b-none sm:rounded-3xl overflow-hidden sm:mt-4 shadow-sm">
+        {/* Section Hero */}
+        <section className="relative w-full h-[480px] sm:h-[540px] lg:h-[600px] overflow-hidden">
           <img
-            src={imageUrl} 
+            src={imageUrl}
             alt={title}
             className="absolute inset-0 w-full h-full object-cover z-0"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
-          
-          <div className="absolute bottom-0 left-0 w-full p-8 md:p-12 z-20">
-            <div className="max-w-4xl">
-              <span className="inline-block bg-[#0057FF] text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-widest py-1 px-3 rounded mb-4">
-                Événement {categoryName || 'vedette'}
-              </span>
-              <h1 className="text-white font-extrabold text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] leading-[1.05] tracking-tight">
-                {title}
-              </h1>
-              {eventData.subtitle && (
-                <p className="mt-4 text-[#e0dacd] text-xl font-medium tracking-widest uppercase">
-                  {eventData.subtitle}
-                </p>
+          {/* Gradient: subtle top fade + strong bottom fade */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/10 z-10" />
+
+          <div className="absolute bottom-0 left-0 w-full px-6 md:px-12 pb-10 z-20 max-w-[1280px] mx-auto">
+            {/* Pill tags */}
+            <div className="flex items-center gap-2 mb-4">
+              {categoryName && (
+                <span className="px-3 py-1 bg-[#0057FF] text-white text-[11px] font-black uppercase tracking-widest rounded-full">
+                  {categoryName}
+                </span>
+              )}
+              {city && (
+                <span className="px-3 py-1 bg-white/20 backdrop-blur-sm text-white text-[11px] font-bold uppercase tracking-widest rounded-full border border-white/20">
+                  {city}
+                </span>
               )}
             </div>
+
+            <h1 className="text-white font-black text-4xl sm:text-5xl md:text-6xl leading-[1.05] tracking-tight mb-3 max-w-3xl">
+              {title}
+            </h1>
+
+            {eventData.description && (
+              <p className="text-white/70 text-[15px] font-medium max-w-xl leading-relaxed line-clamp-2">
+                {eventData.description}
+              </p>
+            )}
           </div>
         </section>
 
@@ -220,6 +291,86 @@ const EventDetails = () => {
                   </Popup>
                 </Marker>
               </MapContainer>
+            </div>
+
+            {/* Avis et Évaluations */}
+            <div className="mt-12 mb-8">
+              <h2 className="text-2xl font-extrabold text-[#1a1a1a] mb-6 tracking-tight">Avis et Évaluations</h2>
+              
+              {canReview && (
+                <div className="bg-gray-50 rounded-2xl p-6 mb-8 border border-gray-100">
+                  <h3 className="font-bold text-lg mb-3">Laissez un avis</h3>
+                  <form onSubmit={handleReviewSubmit} className="space-y-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-gray-600">Note:</span>
+                      {[1, 2, 3, 4, 5].map(star => (
+                        <button
+                          type="button"
+                          key={star}
+                          onClick={() => setNewReview(prev => ({ ...prev, rating: star }))}
+                          className="focus:outline-none"
+                        >
+                          <Star className={`w-6 h-6 ${newReview.rating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} />
+                        </button>
+                      ))}
+                    </div>
+                    <textarea
+                      placeholder="Partagez votre expérience avec cet événement..."
+                      className="w-full rounded-xl border border-gray-200 p-4 text-[14px] focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                      rows="3"
+                      value={newReview.comment}
+                      onChange={(e) => setNewReview(prev => ({ ...prev, comment: e.target.value }))}
+                    ></textarea>
+                    <button
+                      type="submit"
+                      disabled={submittingReview}
+                      className="px-6 py-2.5 bg-[#0057FF] text-white rounded-xl font-bold text-sm hover:bg-[#004BE6] disabled:opacity-50 transition-colors"
+                    >
+                      {submittingReview ? 'Envoi en cours...' : 'Soumettre'}
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {reviewsLoading ? (
+                <div className="py-8 flex justify-center"><div className="w-6 h-6 border-2 border-[#0057FF] border-t-transparent rounded-full animate-spin"></div></div>
+              ) : reviews.length === 0 ? (
+                <p className="text-gray-500 text-[14px] italic">Aucun avis pour le moment.</p>
+              ) : (
+                <div className="space-y-6">
+                  {reviews.map(review => (
+                    <div key={review.id} className="border-b border-gray-100 pb-6 last:border-0">
+                      <div className="flex items-start gap-4">
+                        {review.user?.avatar ? (
+                          <img src={review.user.avatar} alt="User" className="w-10 h-10 rounded-full object-cover shrink-0" />
+                        ) : (
+                          <div className="w-10 h-10 bg-emerald-900 rounded-full flex items-center justify-center text-white font-bold shrink-0">
+                            {review.user?.name ? review.user.name[0].toUpperCase() : 'U'}
+                          </div>
+                        )}
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="font-bold text-[14px]">{review.user?.name || 'Utilisateur inconnu'}</span>
+                            <span className="text-xs text-gray-400">
+                              {new Date(review.created_at).toLocaleDateString('fr-FR')}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-1 mb-2">
+                            {[1, 2, 3, 4, 5].map(star => (
+                              <Star key={star} className={`w-3.5 h-3.5 ${review.rating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`} />
+                            ))}
+                          </div>
+                          {review.comment && (
+                            <p className="text-gray-600 text-[14px] leading-relaxed">
+                              {review.comment}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

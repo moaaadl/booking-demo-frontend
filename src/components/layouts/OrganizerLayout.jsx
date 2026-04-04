@@ -1,20 +1,45 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { LayoutDashboard, CalendarDays, Users, PlusCircle, User, LogOut } from 'lucide-react';
-import api from '@/lib/api';
+import { Link, useLocation, Outlet } from 'react-router-dom';
+import { LayoutDashboard, CalendarDays, Users, PlusCircle, User, LogOut, CreditCard, Bell, ScanLine, Building2 } from 'lucide-react';
+import api, { setAuthToken } from '@/lib/api';
 
 const sidebarLinks = [
-  { label: 'Dashboard', path: '/organisateur', icon: <LayoutDashboard className="w-4 h-4" /> },
-  { label: 'My Events', path: '/organisateur/events', icon: <CalendarDays className="w-4 h-4" /> },
+  { label: 'Tableau de bord', path: '/organisateur', icon: <LayoutDashboard className="w-4 h-4" /> },
+  { label: 'Mes Événements', path: '/organisateur/events', icon: <CalendarDays className="w-4 h-4" /> },
+  { label: 'Mes Espaces', path: '/organisateur/spaces', icon: <Building2 className="w-4 h-4" /> },
   { label: 'Participants', path: '/organisateur/participants', icon: <Users className="w-4 h-4" /> },
-  { label: 'Create Event', path: '/organisateur/create', icon: <PlusCircle className="w-4 h-4" /> },
-  { label: 'Profile', path: '/organisateur/profil', icon: <User className="w-4 h-4" /> },
+  { label: 'Paiements', path: '/organisateur/paiements', icon: <CreditCard className="w-4 h-4" /> },
+  { label: 'Notifications', path: '/organisateur/notifications', icon: <Bell className="w-4 h-4" />, badge: true },
+  { label: 'Check-in', path: '/organisateur/check-in', icon: <ScanLine className="w-4 h-4" /> },
+  { label: 'Créer un Événement', path: '/organisateur/create', icon: <PlusCircle className="w-4 h-4" /> },
+  { label: 'Créer un Espace', path: '/organisateur/create-space', icon: <PlusCircle className="w-4 h-4" /> },
+  { label: 'Mon Profil', path: '/organisateur/profil', icon: <User className="w-4 h-4" /> },
 ];
 
 const OrganizerLayout = ({ children }) => {
-  const navigate = useNavigate();
   const location = useLocation();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const fetchUnreadCount = async () => {
+    try {
+      const res = await api.get('/organizer/notifications/unread-count');
+      setUnreadCount(res.data.unread_count ?? 0);
+    } catch {
+      // silent — user may not be an organizer yet
+    }
+  };
+
+  useEffect(() => {
+    fetchUnreadCount();
+    const interval = setInterval(fetchUnreadCount, 60000);
+    const onUpdate = () => fetchUnreadCount();
+    window.addEventListener('notificationsUpdated', onUpdate);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('notificationsUpdated', onUpdate);
+    };
+  }, []);
 
   const getUserData = () => {
     try {
@@ -48,6 +73,10 @@ const OrganizerLayout = ({ children }) => {
     if (path === '/organisateur') {
       return location.pathname === '/organisateur' || location.pathname === '/organisateur/';
     }
+    // Prevent 'Créer un Événement' from matching 'Créer un Espace'
+    if (path === '/organisateur/create') {
+      return location.pathname === '/organisateur/create' || location.pathname === '/organisateur/create/';
+    }
     return location.pathname.startsWith(path);
   };
 
@@ -58,11 +87,19 @@ const OrganizerLayout = ({ children }) => {
     } catch {
       // server-side logout failure is non-fatal
     } finally {
+      // Clear all possible tokens and user data
+      setAuthToken(""); 
       localStorage.removeItem('token');
       localStorage.removeItem('user');
+      localStorage.removeItem('eventefy_token');
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('accessToken');
+      
       window.dispatchEvent(new Event("authChanged"));
       setLoggingOut(false);
-      navigate('/login');
+      
+      // Force an absolute navigation to the login page
+      window.location.href = '/login'; 
     }
   };
 
@@ -80,18 +117,26 @@ const OrganizerLayout = ({ children }) => {
 
         {/* Nav Links */}
         <nav className="flex-1 px-4 py-2 space-y-1 overflow-y-auto">
-          {sidebarLinks.map(({ label, path, icon }) => (
+          {sidebarLinks.map(({ label, path, icon, badge }) => (
             <Link
               key={path}
               to={path}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-[13px] font-semibold transition-all duration-200 relative group ${
                 isActive(path)
                   ? 'bg-blue-50 text-[#0088FF]'
                   : 'text-gray-500 hover:bg-gray-50 hover:text-slate-800'
               }`}
             >
+              {isActive(path) && (
+                <div className="absolute left-0 top-1/4 bottom-1/4 w-[3px] bg-[#0088FF] rounded-r-full" />
+              )}
               <span className={isActive(path) ? 'text-[#0088FF]' : 'text-gray-400'}>{icon}</span>
-              {label}
+              <span className="flex-1">{label}</span>
+              {badge && unreadCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center leading-none">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
             </Link>
           ))}
         </nav>

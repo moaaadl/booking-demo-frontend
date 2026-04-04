@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, MapPin, Calendar, Clock, Pencil, Trash2, ChevronLeft, ChevronRight, MoreVertical, AlertTriangle } from 'lucide-react';
+import { Search, MapPin, Calendar, Clock, Pencil, Trash2, ChevronLeft, ChevronRight, AlertTriangle, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api from '@/lib/api';
 
@@ -10,6 +10,8 @@ const MyEvents = () => {
   const [data, setData] = useState({ events: [], meta: null, stats: null });
   const [loading, setLoading] = useState(true);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
 
   // Modal State
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -28,7 +30,9 @@ const MyEvents = () => {
     const fetchEvents = async () => {
       setLoading(true);
       try {
-        const response = await api.get(`/organizer/events?status=${activeTab}&page=${currentPage}`);
+        const params = new URLSearchParams({ status: activeTab, page: currentPage });
+        if (search) params.set('search', search);
+        const response = await api.get(`/organizer/events?${params}`);
         if (isMounted) {
           setData({
             events: response.data.data || [],
@@ -44,7 +48,7 @@ const MyEvents = () => {
     };
     fetchEvents();
     return () => { isMounted = false; };
-  }, [activeTab, currentPage, refreshTrigger]);
+  }, [activeTab, currentPage, refreshTrigger, search]);
 
   const handleTabChange = (id) => {
     setActiveTab(id);
@@ -125,14 +129,28 @@ const MyEvents = () => {
             <p className="text-sm text-gray-400 mt-1">Gérez et suivez les performances de vos événements.</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="relative">
+            <form onSubmit={(e) => { e.preventDefault(); setCurrentPage(1); setSearch(searchInput); }} className="relative">
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input 
-                type="text" 
-                placeholder="Rechercher..." 
-                className="pl-9 pr-4 py-2.5 bg-white border border-gray-200 text-sm font-medium text-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-[#0088FF]/20 focus:border-[#0088FF] transition-all w-64 shadow-sm"
+              <input
+                type="text"
+                value={searchInput}
+                onChange={(e) => {
+                  setSearchInput(e.target.value);
+                  if (e.target.value === '') { setSearch(''); setCurrentPage(1); }
+                }}
+                placeholder="Rechercher..."
+                className="pl-9 pr-8 py-2.5 bg-white border border-gray-200 text-sm font-medium text-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-[#0088FF]/20 focus:border-[#0088FF] transition-all w-64 shadow-sm"
               />
-            </div>
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => { setSearchInput(''); setSearch(''); setCurrentPage(1); }}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </form>
             <button 
               onClick={() => navigate('/organisateur/create')}
               className="px-4 py-2.5 bg-[#0088FF] text-white text-sm font-semibold rounded-xl hover:bg-[#0077EE] transition-all duration-200 shadow-lg shadow-[#0088FF]/20"
