@@ -188,7 +188,7 @@ const StripeForm = ({ eventData, quantity, setToast, onSuccess, onQuantityChange
 };
 
 // ─── PayPal form ──────────────────────────────────────────────────────────────
-const PayPalForm = ({ eventData, quantity, totalAmount, onQuantityChange, setToast, onSuccess }) => {
+const PayPalForm = ({ eventData, quantity, onQuantityChange, setToast, onSuccess }) => {
   const [submitting, setSubmitting] = useState(false);
   const maxSeats = parseInt(eventData.remaining_seats || 10, 10);
 
@@ -265,7 +265,7 @@ const PayPalForm = ({ eventData, quantity, totalAmount, onQuantityChange, setToa
               throw err;
             }
           }}
-          onApprove={async (data, actions) => {
+          onApprove={async (data) => {
             setSubmitting(true);
             try {
               const resv = window.currentPaypalReservation;

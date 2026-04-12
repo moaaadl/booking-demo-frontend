@@ -63,8 +63,8 @@ export const uploadMyProfilePhoto = async (file, profilePayload = {}) => {
 export const changeMyPassword = async ({ currentPassword, newPassword, confirmPassword }) => {
   const payload = {
     current_password: currentPassword,
-    password: newPassword,
-    password_confirmation: confirmPassword || newPassword,
+    new_password: newPassword,
+    new_password_confirmation: confirmPassword || newPassword,
   };
 
   try {
@@ -78,7 +78,7 @@ export const changeMyPassword = async ({ currentPassword, newPassword, confirmPa
 export const updateMyNotifications = async (notifications) => {
   try {
     const response = await api.put("/profile/notifications", notifications);
-    return response.data;
+    return response.data?.notifications || response.data;
   } catch (error) {
     handleApiError(error);
   }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import api, { setAuthToken, getAuthToken } from "@/lib/api";
+import { getEcho } from "@/lib/echo";
 import { getProfileImage, getMyProfile } from "@/services/profileService";
 
 const NOTIF_ICONS = {
@@ -103,7 +104,7 @@ const Navbar = () => {
         getEcho().leave(`user.${user.id}`);
       }
     };
-  }, [fetchUnread, user?.id, notifOpen]);
+  }, [fetchUnread, fetchNotifications, user?.id, notifOpen]);
 
   // Open panel → load notifications
   useEffect(() => {
@@ -245,10 +246,6 @@ const Navbar = () => {
       navigate("/login");
     }
   };
-
-  const isDetailsPage =
-    location.pathname.startsWith("/events/") ||
-    location.pathname.startsWith("/spaces/");
 
   const isOnEventDetails = /^\/events\/\d+/.test(location.pathname);
   const isOnSpaceDetails = /^\/spaces\/\d+/.test(location.pathname);

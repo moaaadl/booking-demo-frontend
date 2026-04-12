@@ -197,7 +197,7 @@ const StripeForm = ({ total, reservationId, setToast, onSuccess }) => {
 };
 
 // ─── PayPal form ──────────────────────────────────────────────────────────────
-const PayPalForm = ({ total, reservationId, setToast, onSuccess }) => {
+const PayPalForm = ({ reservationId, setToast, onSuccess }) => {
   const [submitting, setSubmitting] = useState(false);
 
   return (
@@ -246,7 +246,7 @@ const PayPalForm = ({ total, reservationId, setToast, onSuccess }) => {
               throw err;
             }
           }}
-          onApprove={async (data, actions) => {
+          onApprove={async (data) => {
             setSubmitting(true);
             try {
               const captureRes = await httpClient.post('/payment/paypal/capture', {

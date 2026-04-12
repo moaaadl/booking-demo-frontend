@@ -1,6 +1,6 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Image as ImageIcon, UploadCloud, X, Loader2, MapPin, Building2, Users, Plus, Trash2 } from 'lucide-react';
+import { Image as ImageIcon, UploadCloud, X, Loader2, MapPin, Building2, Users, Plus } from 'lucide-react';
 import api from '@/lib/api';
 
 const XIcon = () => (
@@ -61,7 +61,6 @@ const CreateSpace = () => {
   const [newAmenity, setNewAmenity] = useState({ icon: 'wifi', label: '', value: '' });
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [loadingAmenities, setLoadingAmenities] = useState(false);
   const [toast, setToast] = useState(null);
   const fileInputRef = useRef(null);
 
@@ -70,13 +69,6 @@ const CreateSpace = () => {
     const timer = setTimeout(() => setToast(null), 2800);
     return () => clearTimeout(timer);
   }, [toast]);
-
-  // Load existing amenities if editing
-  useEffect(() => {
-    if (isEdit && editSpace?.id) {
-      fetchAmenities();
-    }
-  }, [isEdit, editSpace?.id]);
 
   const handleDragOver = (e) => {
     e.preventDefault();
@@ -91,17 +83,21 @@ const CreateSpace = () => {
     }
   };
 
-  const fetchAmenities = async () => {
-    setLoadingAmenities(true);
+  const fetchAmenities = useCallback(async () => {
     try {
       const response = await api.get(`/organizer/spaces/${editSpace.id}/amenities`);
       setAmenities(response.data.data || []);
     } catch (err) {
       console.error('Failed to load amenities', err);
-    } finally {
-      setLoadingAmenities(false);
     }
-  };
+  }, [editSpace?.id]);
+
+  // Load existing amenities if editing
+  useEffect(() => {
+    if (isEdit && editSpace?.id) {
+      fetchAmenities();
+    }
+  }, [isEdit, editSpace?.id, fetchAmenities]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -161,7 +157,7 @@ const CreateSpace = () => {
         setAmenities(prev => [...prev, response.data.data]);
         setNewAmenity({ icon: 'wifi', label: '', value: '' });
         setToast({ type: "success", message: "Équipement ajouté." });
-      } catch (err) {
+      } catch {
         setToast({ type: "error", message: "Erreur lors de l'ajout de l'équipement." });
       }
     } else {
@@ -178,7 +174,7 @@ const CreateSpace = () => {
         await api.delete(`/organizer/spaces/${editSpace.id}/amenities/${amenity.id}`);
         setAmenities(prev => prev.filter(a => a.id !== amenity.id));
         setToast({ type: "success", message: "Équipement supprimé." });
-      } catch (err) {
+      } catch {
         setToast({ type: "error", message: "Erreur lors de la suppression." });
       }
     } else {
