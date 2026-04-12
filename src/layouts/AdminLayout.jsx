@@ -114,9 +114,7 @@ const AdminLayout = () => {
         {/* Logo EVENTIFY + badge ADMIN */}
         <div className="p-6 border-b border-gray-200">
           <Link to="/admin/dashboard" className="flex items-center gap-3 group">
-            <div className="w-8 h-8 bg-[#0088FF] rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0">
-              E
-            </div>
+            <img src="/images/eventify-logo.svg" alt="Eventify Logo" className="w-8 h-8 shrink-0" />
             <div>
               <div className="text-sm font-bold text-slate-900 leading-tight group-hover:text-[#0088FF] transition-colors">
                 EVENTIFY

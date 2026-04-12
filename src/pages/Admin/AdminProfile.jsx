@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { User as UserIcon, Shield, Mail, Phone, Lock, Download, CheckSquare, Settings, LogOut, CheckCircle, XCircle } from 'lucide-react';
 import api from '@/lib/api';
-import { useNavigate } from 'react-router-dom';
 
 const XIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -16,7 +15,6 @@ const CheckIconStyled = () => (
 );
 
 const AdminProfile = () => {
-  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState(null);
@@ -28,8 +26,9 @@ const AdminProfile = () => {
   });
 
   const [passwordData, setPasswordData] = useState({
-    password: '',
-    password_confirmation: '',
+    current_password: '',
+    new_password: '',
+    new_password_confirmation: '',
   });
 
   const [adminUser, setAdminUser] = useState(null);
@@ -47,18 +46,23 @@ const AdminProfile = () => {
 
   const fetchProfile = async () => {
     try {
-      // Changed to the new admin profile endpoint
       const response = await api.get('/admin/profile');
-      const user = response.data?.data || response.data;
+      const payload = response.data?.data || response.data || {};
+      const user = payload.user || payload;
+      const backendStats = payload.stats || response.data?.statistics || {};
+
       setAdminUser(user);
       setFormData({
         name: user.name || '',
         email: user.email || '',
         phone: user.phone || '',
       });
-      if (response.data?.statistics) {
-        setStats(response.data.statistics);
-      }
+
+      setStats({
+        users: backendStats.users ?? backendStats.utilisateurs ?? 0,
+        events: backendStats.events ?? backendStats.evenements ?? 0,
+        revenue: backendStats.revenue ?? backendStats.total_revenue ?? 0,
+      });
     } catch (error) {
       console.error("Erreur de chargement", error);
       // Fallback local storage
@@ -100,14 +104,25 @@ const AdminProfile = () => {
       // Profile details Update
       updates.push(api.put('/admin/profile', formData));
 
-      // Password details Update if provided
-      if (passwordData.password) {
-        if (passwordData.password !== passwordData.password_confirmation) {
+      // Password update (only if any password field is touched)
+      const hasPasswordChange =
+        passwordData.current_password ||
+        passwordData.new_password ||
+        passwordData.new_password_confirmation;
+
+      if (hasPasswordChange) {
+        if (!passwordData.current_password || !passwordData.new_password) {
+          throw new Error('Renseignez le mot de passe actuel et le nouveau mot de passe.');
+        }
+
+        if (passwordData.new_password !== passwordData.new_password_confirmation) {
           throw new Error('Les mots de passe ne correspondent pas.');
         }
+
         updates.push(api.put('/admin/password', {
-          password: passwordData.password,
-          password_confirmation: passwordData.password_confirmation
+          current_password: passwordData.current_password,
+          new_password: passwordData.new_password,
+          new_password_confirmation: passwordData.new_password_confirmation,
         }));
       }
 
@@ -120,7 +135,11 @@ const AdminProfile = () => {
 
       setToast({ type: 'success', message: 'Modifications enregistrées avec succès !' });
       setAdminUser({ ...adminUser, ...formData });
-      setPasswordData({ password: '', password_confirmation: '' }); // reset form
+      setPasswordData({
+        current_password: '',
+        new_password: '',
+        new_password_confirmation: '',
+      });
     } catch (error) {
       setToast({
         type: 'error',
@@ -304,21 +323,27 @@ const AdminProfile = () => {
 
            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
              
-             {/* Left - Password update */}
-             <div className="space-y-6">
-                <div className="space-y-2">
-                   <label className="text-xs font-bold text-gray-500">NOUVEAU MOT DE PASSE</label>
-                   <input type="password" placeholder="Remplir pour modifier le mot de passe"
-                     className="w-full bg-gray-50 border border-gray-200 outline-none rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all placeholder:text-gray-400 placeholder:font-medium"
-                     value={passwordData.password} onChange={(e) => handlePasswordChange('password', e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                   <label className="text-xs font-bold text-gray-500">CONFIRMER LE MOT DE PASSE</label>
-                   <input type="password" placeholder="Confirmer le nouveau mot de passe"
-                     className="w-full bg-gray-50 border border-gray-200 outline-none rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all placeholder:text-gray-400 placeholder:font-medium"
-                     value={passwordData.password_confirmation} onChange={(e) => handlePasswordChange('password_confirmation', e.target.value)} />
-                </div>
-             </div>
+              {/* Left - Password update */}
+              <div className="space-y-6">
+                 <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-500">MOT DE PASSE ACTUEL</label>
+                    <input type="password" placeholder="Saisir le mot de passe actuel"
+                      className="w-full bg-gray-50 border border-gray-200 outline-none rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all placeholder:text-gray-400 placeholder:font-medium"
+                      value={passwordData.current_password} onChange={(e) => handlePasswordChange('current_password', e.target.value)} />
+                 </div>
+                 <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-500">NOUVEAU MOT DE PASSE</label>
+                    <input type="password" placeholder="Remplir pour modifier le mot de passe"
+                      className="w-full bg-gray-50 border border-gray-200 outline-none rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all placeholder:text-gray-400 placeholder:font-medium"
+                      value={passwordData.new_password} onChange={(e) => handlePasswordChange('new_password', e.target.value)} />
+                 </div>
+                 <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-500">CONFIRMER LE MOT DE PASSE</label>
+                    <input type="password" placeholder="Confirmer le nouveau mot de passe"
+                      className="w-full bg-gray-50 border border-gray-200 outline-none rounded-xl px-4 py-3 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all placeholder:text-gray-400 placeholder:font-medium"
+                      value={passwordData.new_password_confirmation} onChange={(e) => handlePasswordChange('new_password_confirmation', e.target.value)} />
+                 </div>
+              </div>
 
              {/* Right - Toggles */}
              <div className="space-y-6 flex flex-col justify-center border-t lg:border-t-0 lg:border-l border-gray-100 pt-6 lg:pt-0 lg:pl-8">

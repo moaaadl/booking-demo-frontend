@@ -33,8 +33,20 @@ export function HeroSection() {
         aria-hidden
         className="absolute inset-0 pointer-events-none isolate opacity-50 hidden lg:block z-[1]"
       >
-        <div className="w-[35rem] h-[80rem] -translate-y-[350px] absolute left-0 top-0 -rotate-45 rounded-full bg-[radial-gradient(68.54%_68.72%_at_55.02%_31.46%,hsla(220,80%,60%,.08)_0,hsla(220,60%,40%,.02)_50%,hsla(220,40%,30%,0)_80%)]" />
-        <div className="h-[80rem] absolute right-0 top-0 w-56 -rotate-45 rounded-full bg-[radial-gradient(50%_50%_at_50%_50%,hsla(220,80%,60%,.06)_0,hsla(220,40%,30%,.02)_80%,transparent_100%)]" />
+        <div
+          className="w-[35rem] h-[80rem] -translate-y-[350px] absolute left-0 top-0 -rotate-45 rounded-full"
+          style={{
+            background:
+              "radial-gradient(68.54% 68.72% at 55.02% 31.46%, hsla(220,80%,60%,.08) 0, hsla(220,60%,40%,.02) 50%, hsla(220,40%,30%,0) 80%)",
+          }}
+        />
+        <div
+          className="h-[80rem] absolute right-0 top-0 w-56 -rotate-45 rounded-full"
+          style={{
+            background:
+              "radial-gradient(50% 50% at 50% 50%, hsla(220,80%,60%,.06) 0, hsla(220,40%,30%,.02) 80%, transparent 100%)",
+          }}
+        />
       </div>
 
       <div className="relative pt-20 md:pt-32 pb-20 md:pb-32">
@@ -67,7 +79,10 @@ export function HeroSection() {
         {/* White radial gradient fade */}
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 size-full bg-[radial-gradient(125%_125%_at_50%_100%,transparent_0%,white_75%)]"
+          className="absolute inset-0 -z-10 size-full"
+          style={{
+            background: "radial-gradient(125% 125% at 50% 100%, transparent 0%, white 75%)",
+          }}
         />
 
         <div className="mx-auto max-w-7xl px-6">

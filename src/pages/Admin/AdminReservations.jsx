@@ -6,6 +6,8 @@ import {
   XCircle,
   Download,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Loader2,
   Search,
   User as UserIcon,
@@ -24,9 +26,9 @@ const fmtEur = (n) =>
 
 const TABS = [
   { key: '',           label: 'Toutes' },
-  { key: 'confirme',   label: 'Confirmées' },
+  { key: 'confirmees', label: 'Confirmées' },
   { key: 'en_attente', label: 'En attente' },
-  { key: 'annule',     label: 'Annulées' },
+  { key: 'annulees',   label: 'Annulées' },
 ];
 
 const PAYMENT_BADGE = {
@@ -35,10 +37,10 @@ const PAYMENT_BADGE = {
   CMI:    { bg: 'bg-orange-50', text: 'text-orange-700', border: 'border-orange-200' },
 };
 
-const STATUS_ICON_MAP = {
-  confirme:   <CheckCircle size={15} />,
-  en_attente: <Clock size={15} />,
-  annule:     <XCircle size={15} />,
+const STATUS_MAP = {
+  confirme: { icon: <CheckCircle size={15} />, color: '#10B981', label: 'Confirmée' },
+  en_attente: { icon: <Clock size={15} />, color: '#F59E0B', label: 'En attente' },
+  annule: { icon: <XCircle size={15} />, color: '#EF4444', label: 'Annulée' },
 };
 
 /* ─────────────────────── component ─────────────────────── */
@@ -46,7 +48,7 @@ const STATUS_ICON_MAP = {
 const AdminReservations = () => {
   /* state */
   const [reservations, setReservations] = useState([]);
-  const [stats, setStats] = useState({ total: 0, confirmees: 0, en_attente: 0, annulees: 0 });
+  const [stats, setStats] = useState({ total: 0, confirmee: 0, en_attente: 0, annulee: 0 });
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
@@ -57,13 +59,6 @@ const AdminReservations = () => {
   const [currentPage, setCurrentPage] = useState(1);
 
   const [events, setEvents] = useState([]);
-
-  /* fetch events for dropdown */
-  useEffect(() => {
-    api.get('/admin/reservations/events-list')
-      .then((r) => setEvents(r.data?.data || []))
-      .catch(() => {});
-  }, []);
 
   /* fetch reservations */
   const fetchReservations = useCallback(async () => {
@@ -77,8 +72,15 @@ const AdminReservations = () => {
       const { data: res } = await api.get('/admin/reservations', { params });
 
       setReservations(res.data || []);
-      setPagination(res.pagination || null);
-      if (res.statistics) setStats(res.statistics);
+      if (res.meta) {
+        setPagination({
+          current_page: res.meta.current_page,
+          last_page: res.meta.last_page,
+          total: res.meta.total,
+        });
+        if (res.meta.stats) setStats(res.meta.stats);
+        if (res.meta.events) setEvents(res.meta.events);
+      }
     } catch (err) {
       console.error('Failed to load reservations:', err);
     } finally {
@@ -139,7 +141,7 @@ const AdminReservations = () => {
   const kpis = [
     {
       label: 'Total réservations',
-      value: stats.total,
+      value: stats.total || 0,
       icon: <Ticket size={22} />,
       iconBg: 'bg-blue-50',
       iconColor: 'text-blue-600',
@@ -147,7 +149,7 @@ const AdminReservations = () => {
     },
     {
       label: 'Confirmées',
-      value: stats.confirmees,
+      value: stats.confirmees || 0,
       icon: <CheckCircle size={22} />,
       iconBg: 'bg-emerald-50',
       iconColor: 'text-emerald-600',
@@ -155,7 +157,7 @@ const AdminReservations = () => {
     },
     {
       label: 'En attente',
-      value: stats.en_attente,
+      value: stats.en_attente || 0,
       icon: <Clock size={22} />,
       iconBg: 'bg-amber-50',
       iconColor: 'text-amber-600',
@@ -163,7 +165,7 @@ const AdminReservations = () => {
     },
     {
       label: 'Annulées',
-      value: stats.annulees,
+      value: stats.annulees || 0,
       icon: <XCircle size={22} />,
       iconBg: 'bg-red-50',
       iconColor: 'text-red-600',
@@ -173,7 +175,7 @@ const AdminReservations = () => {
 
   /* ─── render ─── */
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto p-6">
       {/* ══════ HEADER ══════ */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -203,14 +205,14 @@ const AdminReservations = () => {
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className={`bg-white rounded-xl border border-gray-100 border-l-4 ${kpi.accent} p-5 card-fade-in`}
+            className={`bg-white rounded-xl shadow-sm border border-slate-200 border-l-4 ${kpi.accent} p-5`}
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">
+                <p className="text-sm font-medium text-slate-500 mb-1">
                   {kpi.label}
                 </p>
-                <p className="text-2xl font-bold text-slate-900">{fmt(kpi.value)}</p>
+                <p className="text-3xl font-bold text-slate-900">{fmt(kpi.value)}</p>
               </div>
               <div className={`${kpi.iconBg} ${kpi.iconColor} p-3 rounded-xl`}>{kpi.icon}</div>
             </div>
@@ -219,18 +221,18 @@ const AdminReservations = () => {
       </div>
 
       {/* ══════ FILTERS BAR ══════ */}
-      <div className="bg-white rounded-xl border border-gray-100 p-4">
-        <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           {/* Status tabs */}
-          <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
+          <div className="flex overflow-x-auto gap-2">
             {TABS.map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`px-4 py-2 text-xs font-semibold rounded-md transition-all duration-200 cursor-pointer ${
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 cursor-pointer whitespace-nowrap ${
                   activeTab === tab.key
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-gray-500 hover:text-gray-700'
+                    ? 'bg-blue-50 text-blue-700 font-semibold'
+                    : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                 }`}
               >
                 {tab.label}
@@ -238,56 +240,58 @@ const AdminReservations = () => {
             ))}
           </div>
 
-          {/* Event dropdown */}
-          <div className="relative">
-            <select
-              id="event-filter"
-              value={eventFilter}
-              onChange={(e) => setEventFilter(e.target.value)}
-              className="appearance-none pl-4 pr-10 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 min-w-[200px] cursor-pointer"
-            >
-              <option value="">Tous les événements</option>
-              {events.map((ev) => (
-                <option key={ev.id} value={ev.id}>
-                  {ev.titre}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={16}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-            />
-          </div>
+          <div className="flex items-center gap-3">
+            {/* Event dropdown */}
+            <div className="relative">
+              <select
+                id="event-filter"
+                value={eventFilter}
+                onChange={(e) => setEventFilter(e.target.value)}
+                className="appearance-none pl-4 pr-10 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mb bg-white min-w-[200px] cursor-pointer"
+              >
+                <option value="">Tous les événements</option>
+                {events.map((ev) => (
+                  <option key={ev.id} value={ev.id}>
+                    {ev.titre}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={16}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+              />
+            </div>
 
-          {/* Search */}
-          <div className="relative flex-1 max-w-xs">
-            <Search
-              size={16}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-            <input
-              id="reservation-search"
-              type="text"
-              placeholder="Rechercher référence, client…"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
-            />
+            {/* Search */}
+            <div className="relative flex-1 max-w-xs">
+              <Search
+                size={16}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                id="reservation-search"
+                type="text"
+                placeholder="Rechercher référence, client…"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+              />
+            </div>
           </div>
         </div>
       </div>
 
       {/* ══════ TABLE ══════ */}
-      <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden min-h-[400px]">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-100">
+          <table className="w-full text-left text-sm whitespace-nowrap">
+            <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500">
               <tr>
                 {['Référence', 'Client', 'Événement', 'Billets', 'Total', 'Paiement', 'Statut', 'Date'].map(
                   (h) => (
                     <th
                       key={h}
-                      className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                      className="px-6 py-4 font-medium"
                     >
                       {h}
                     </th>
@@ -296,52 +300,53 @@ const AdminReservations = () => {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-gray-50">
+            <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan="8" className="px-6 py-16 text-center">
-                    <Loader2 className="animate-spin text-blue-500 mx-auto" size={28} />
+                  <td colSpan="8" className="px-6 py-20 text-center">
+                    <Loader2 className="animate-spin text-blue-600 mx-auto" size={32} />
                   </td>
                 </tr>
               ) : reservations.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="px-6 py-16 text-center text-gray-400 text-sm">
-                    Aucune réservation trouvée.
+                  <td colSpan="8" className="px-6 py-20 text-center">
+                    <Ticket className="text-slate-300 mx-auto mb-3" size={48} />
+                    <p className="text-slate-500">Aucune réservation trouvée.</p>
                   </td>
                 </tr>
               ) : (
                 reservations.map((r) => (
                   <tr
                     key={r.id}
-                    className="hover:bg-gray-50/50 transition-colors"
+                    className="hover:bg-slate-50/80 transition-colors"
                   >
                     {/* Reference */}
                     <td className="px-6 py-4">
-                      <span className="text-sm font-medium text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
-                        #{r.reference}
+                      <span className="text-sm font-semibold text-blue-600 hover:text-blue-800 cursor-pointer transition-colors">
+                        {r.reference}
                       </span>
                     </td>
 
                     {/* Client */}
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        {r.client?.avatar ? (
+                        {r.client_avatar ? (
                           <img
-                            src={r.client.avatar}
-                            alt={r.client.name}
+                            src={r.client_avatar}
+                            alt={r.client_name}
                             className="w-9 h-9 rounded-full object-cover shrink-0"
                           />
                         ) : (
-                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-xs font-semibold shrink-0">
-                            {getInitials(r.client?.name)}
+                          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
+                            {getInitials(r.client_name)}
                           </div>
                         )}
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-slate-800 truncate">
-                            {r.client?.name || 'N/A'}
+                          <p className="text-sm font-medium text-slate-900 truncate">
+                            {r.client_name || 'N/A'}
                           </p>
-                          <p className="text-xs text-gray-400 truncate">
-                            {r.client?.email || ''}
+                          <p className="text-xs text-slate-500 truncate mt-0.5">
+                            {r.client_email || ''}
                           </p>
                         </div>
                       </div>
@@ -349,34 +354,34 @@ const AdminReservations = () => {
 
                     {/* Event */}
                     <td className="px-6 py-4">
-                      <span className="text-sm text-gray-700 line-clamp-1">{r.evenement || 'N/A'}</span>
+                      <span className="text-sm text-slate-700 line-clamp-1 max-w-[200px] truncate">{r.evenement || 'N/A'}</span>
                     </td>
 
                     {/* Tickets */}
                     <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center justify-center w-7 h-7 bg-gray-100 text-slate-700 text-xs font-semibold rounded-lg">
-                        {r.nb_tickets}
+                      <span className="inline-flex items-center justify-center w-7 h-7 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg">
+                        {r.billets_count}
                       </span>
                     </td>
 
                     {/* Total */}
                     <td className="px-6 py-4">
                       <span className="text-sm font-semibold text-slate-800">
-                        {fmtEur(r.montant_total)}
+                        {fmtEur(Number(r.total_eur))}
                       </span>
                     </td>
 
                     {/* Payment method */}
                     <td className="px-6 py-4">
-                      {r.methode_paiement ? (
+                      {r.paiement_badge && r.paiement_badge !== 'N/A' ? (
                         <span
                           className={`inline-flex items-center px-2.5 py-1 text-[11px] font-bold rounded-md border ${
-                            PAYMENT_BADGE[r.methode_paiement]?.bg || 'bg-gray-50'
-                          } ${PAYMENT_BADGE[r.methode_paiement]?.text || 'text-gray-600'} ${
-                            PAYMENT_BADGE[r.methode_paiement]?.border || 'border-gray-200'
+                            PAYMENT_BADGE[r.paiement_badge]?.bg || 'bg-slate-50'
+                          } ${PAYMENT_BADGE[r.paiement_badge]?.text || 'text-slate-600'} ${
+                            PAYMENT_BADGE[r.paiement_badge]?.border || 'border-slate-200'
                           }`}
                         >
-                          {r.methode_paiement}
+                          {r.paiement_badge}
                         </span>
                       ) : (
                         <span className="text-xs text-gray-300">—</span>
@@ -386,20 +391,20 @@ const AdminReservations = () => {
                     {/* Status */}
                     <td className="px-6 py-4">
                       <span
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold"
                         style={{
-                          backgroundColor: `${r.status_color}15`,
-                          color: r.status_color,
+                          backgroundColor: STATUS_MAP[r.statut] ? `${STATUS_MAP[r.statut].color}15` : '#f3f4f6',
+                          color: STATUS_MAP[r.statut] ? STATUS_MAP[r.statut].color : '#6b7280',
                         }}
                       >
-                        {STATUS_ICON_MAP[r.statut]}
-                        {r.status_label}
+                        {STATUS_MAP[r.statut]?.icon || ''}
+                        {STATUS_MAP[r.statut]?.label || r.statut}
                       </span>
                     </td>
 
                     {/* Date */}
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm text-gray-500">{r.date}</span>
+                      <span className="text-sm text-slate-500">{r.date || '—'}</span>
                     </td>
                   </tr>
                 ))
@@ -410,53 +415,31 @@ const AdminReservations = () => {
 
         {/* ══════ PAGINATION ══════ */}
         {pagination && pagination.last_page > 1 && (
-          <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
-            <p className="text-xs text-gray-400">
-              Page {pagination.current_page} sur {pagination.last_page} · {fmt(pagination.total)}{' '}
-              réservation{pagination.total > 1 ? 's' : ''}
-            </p>
-            <div className="flex gap-2">
+          <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between bg-slate-50/50 rounded-b-xl">
+            <span className="text-sm text-slate-500">
+              <span className="font-medium text-slate-900">{pagination.total}</span> réservations
+            </span>
+            <div className="flex items-center gap-1">
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1.5 text-xs border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 transition-colors cursor-pointer"
+                className="p-2 text-slate-500 hover:bg-white border border-transparent hover:border-slate-200 rounded-lg disabled:opacity-50 transition-all cursor-pointer"
               >
-                ← Préc.
+                <ChevronLeft size={18} />
               </button>
 
-              {/* Page numbers */}
-              {Array.from({ length: Math.min(5, pagination.last_page) }, (_, i) => {
-                let page;
-                if (pagination.last_page <= 5) {
-                  page = i + 1;
-                } else if (currentPage <= 3) {
-                  page = i + 1;
-                } else if (currentPage >= pagination.last_page - 2) {
-                  page = pagination.last_page - 4 + i;
-                } else {
-                  page = currentPage - 2 + i;
-                }
-                return (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`w-8 h-8 text-xs rounded-lg transition-colors cursor-pointer ${
-                      page === currentPage
-                        ? 'bg-slate-900 text-white'
-                        : 'border border-gray-200 hover:bg-gray-50 text-gray-600'
-                    }`}
-                  >
-                    {page}
-                  </button>
-                );
-              })}
+              <div className="flex items-center px-2">
+                 <span className="text-sm font-medium text-slate-900">{pagination.current_page}</span>
+                 <span className="text-sm text-slate-500 mx-1">/</span>
+                 <span className="text-sm text-slate-500">{pagination.last_page}</span>
+              </div>
 
               <button
                 onClick={() => setCurrentPage((p) => Math.min(pagination.last_page, p + 1))}
                 disabled={currentPage === pagination.last_page}
-                className="px-3 py-1.5 text-xs border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 transition-colors cursor-pointer"
+                className="p-2 text-slate-500 hover:bg-white border border-transparent hover:border-slate-200 rounded-lg disabled:opacity-50 transition-all cursor-pointer"
               >
-                Suiv. →
+                <ChevronRight size={18} />
               </button>
             </div>
           </div>

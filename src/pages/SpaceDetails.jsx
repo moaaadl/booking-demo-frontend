@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import httpClient from "@/lib/api";
 import Navbar from "@/components/Navbar";
@@ -81,24 +81,26 @@ const SpaceDetails = () => {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  // Mock data for initial development if API is not yet ready
-  const mockSpace = {
-    title: "Chambre Privée - Maarif",
-    city: "Casablanca, Maroc",
-    price_per_day: "350.00",
-    description:
-      "Profitez d'un cadre de travail exceptionnel au cœur du quartier Maarif. Cette chambre privée a été conçue pour les professionnels exigeants recherchant calme et productivité. L'espace est équipé d'un mobilier ergonomique et bénéficie d'une lumière naturelle abondante tout au long de la journée.",
-    amenities: [
-      { icon: "wifi", label: "CONNEXION", value: "Fibre Optique" },
-      { icon: "snow", label: "CONFORT", value: "Climatisation" },
-      { icon: "coffee", label: "SERVICES", value: "Café illimité" },
-    ],
-    lat: 33.5892,
-    lng: -7.6328,
-    address: "2 Boulevard de la Libération, Maarif",
-    imageUrl:
-      "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1600",
-  };
+  const mockSpace = useMemo(
+    () => ({
+      title: "Chambre Privée - Maarif",
+      city: "Casablanca, Maroc",
+      price_per_day: "350.00",
+      description:
+        "Profitez d'un cadre de travail exceptionnel au cœur du quartier Maarif. Cette chambre privée a été conçue pour les professionnels exigeants recherchant calme et productivité. L'espace est équipé d'un mobilier ergonomique et bénéficie d'une lumière naturelle abondante tout au long de la journée.",
+      amenities: [
+        { icon: "wifi", label: "CONNEXION", value: "Fibre Optique" },
+        { icon: "snow", label: "CONFORT", value: "Climatisation" },
+        { icon: "coffee", label: "SERVICES", value: "Café illimité" },
+      ],
+      lat: 33.5892,
+      lng: -7.6328,
+      address: "2 Boulevard de la Libération, Maarif",
+      imageUrl:
+        "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1600",
+    }),
+    [],
+  );
 
   useEffect(() => {
     const fetchSpace = async () => {
@@ -127,7 +129,7 @@ const SpaceDetails = () => {
     };
     fetchSpace();
     fetchBookedDates();
-  }, [id]);
+  }, [id, mockSpace]);
 
   // Clear error when user changes inputs
   useEffect(() => {
