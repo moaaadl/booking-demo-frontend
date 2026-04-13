@@ -1,0 +1,51 @@
+image: node:20-alpine
+
+stages:
+  - setup
+  - verify
+  - build
+  - deploy
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}-npm
+  paths:
+    - node_modules/
+
+setup_app:
+  stage: setup
+  script:
+    - npm install
+  artifacts:
+    paths:
+      - node_modules/
+
+run_lint_and_test:
+  stage: verify
+  dependencies:
+    - setup_app
+  script:
+    - npm run lint
+    - npm test
+
+build_frontend:
+  stage: build
+  dependencies:
+    - setup_app
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+
+trigger_frontend_deployment:
+  stage: deploy
+  dependencies: []
+  script:
+    - apk add --no-cache curl
+    - echo "Triggering Frontend Deployment..."
+    # Replace the URL below with your Frontend Deploy Hook (e.g., from Vercel or Render)
+    - curl -v "$FRONTEND_DEPLOY_HOOK_URL"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "Dev"
+  environment:
+    name: production
