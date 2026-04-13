@@ -42,9 +42,9 @@ trigger_frontend_deployment:
   dependencies: []
   script:
     - apk add --no-cache curl
+    - test -n "$FRONTEND_DEPLOY_HOOK_URL" || { echo "Missing FRONTEND_DEPLOY_HOOK_URL"; exit 1; }
     - echo "Triggering Frontend Deployment..."
-    # Replace the URL below with your Frontend Deploy Hook (e.g., from Vercel or Render)
-    - curl -v "$FRONTEND_DEPLOY_HOOK_URL"
+    - curl -fsS -X POST "$FRONTEND_DEPLOY_HOOK_URL"
   rules:
     - if: $CI_COMMIT_BRANCH == "Dev"
   environment:
