@@ -190,7 +190,7 @@ const AdminReservations = () => {
 
       {/* ══════ KPI CARDS ══════ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpis.map((kpi, idx) => (
+        {kpis.map((kpi) => (
           <div
             key={kpi.label}
             className={`bg-white rounded-xl shadow-sm border p-5 ${
