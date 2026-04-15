@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Search, MapPin, Calendar, Clock, Pencil, Trash2, ChevronLeft, ChevronRight, AlertTriangle, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api from '@/lib/api';
@@ -10,8 +10,8 @@ const MyEvents = () => {
   const [data, setData] = useState({ events: [], meta: null, stats: null });
   const [loading, setLoading] = useState(true);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
-  const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
+  const searchDebounceRef = useRef(null);
 
   // Modal State
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -49,6 +49,14 @@ const MyEvents = () => {
     fetchEvents();
     return () => { isMounted = false; };
   }, [activeTab, currentPage, refreshTrigger, search]);
+
+  const handleSearchChange = (value) => {
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    searchDebounceRef.current = setTimeout(() => {
+      setSearch(value);
+      setCurrentPage(1);
+    }, 300);
+  };
 
   const handleTabChange = (id) => {
     setActiveTab(id);
@@ -129,28 +137,16 @@ const MyEvents = () => {
             <p className="text-sm text-gray-400 mt-1">Gérez et suivez les performances de vos événements.</p>
           </div>
           <div className="flex items-center gap-3">
-            <form onSubmit={(e) => { e.preventDefault(); setCurrentPage(1); setSearch(searchInput); }} className="relative">
+            <div className="relative">
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                value={searchInput}
-                onChange={(e) => {
-                  setSearchInput(e.target.value);
-                  if (e.target.value === '') { setSearch(''); setCurrentPage(1); }
-                }}
+                defaultValue=""
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Rechercher..."
-                className="pl-9 pr-8 py-2.5 bg-white border border-gray-200 text-sm font-medium text-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-[#0088FF]/20 focus:border-[#0088FF] transition-all w-64 shadow-sm"
+                className="pl-9 pr-4 py-2.5 bg-white border border-gray-200 text-sm font-medium text-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-[#0088FF]/20 focus:border-[#0088FF] transition-all w-56 shadow-sm placeholder:text-gray-400"
               />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={() => { setSearchInput(''); setSearch(''); setCurrentPage(1); }}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </form>
+            </div>
             <button 
               onClick={() => navigate('/organisateur/create')}
               className="px-4 py-2.5 bg-[#0088FF] text-white text-sm font-semibold rounded-xl hover:bg-[#0077EE] transition-all duration-200 shadow-lg shadow-[#0088FF]/20"
@@ -243,9 +239,9 @@ const MyEvents = () => {
                             <div className="text-[13px] font-bold text-slate-800">
                               {(event.revenue || 0).toLocaleString()} MAD
                             </div>
-                            <div className="text-[11px] font-bold text-emerald-500 mt-0.5 mt-0.5">
-                              {event.is_sold_out ? 'Sold Out 🚀' : `↑ ${event.revenue_change}`}
-                            </div>
+                            {event.is_sold_out && (
+                              <div className="text-[11px] font-bold text-emerald-500 mt-0.5">Complet</div>
+                            )}
                           </td>
                           <td className="px-6 py-4">
                             <span 
@@ -337,7 +333,7 @@ const MyEvents = () => {
           <div className="bg-white rounded-xl border border-gray-100 p-6 flex flex-col shadow-sm">
              <div className="text-sm font-bold text-slate-800 mb-1">Billets vendus ce trimestre</div>
              <div className="text-2xl font-bold text-slate-900 tracking-tight">{loading ? '-' : (data?.stats?.tickets_sold_quarter || 0).toLocaleString()}</div>
-             <div className="text-xs text-gray-400 font-medium mt-auto pt-2 flex items-center gap-1.5"><span className="text-emerald-500 font-bold">↑ 24%</span> par rapport au T1</div>
+             <div className="text-xs text-gray-400 font-medium mt-auto pt-2">Ce trimestre</div>
           </div>
         </div>
       </div>

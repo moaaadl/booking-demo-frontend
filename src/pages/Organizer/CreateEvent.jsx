@@ -10,7 +10,7 @@ const XIcon = () => (
 );
 
 const CheckIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M20 6L9 17l-5-5" />
   </svg>
 );
@@ -150,10 +150,9 @@ const CreateEvent = () => {
         {toast && (
           <div
             className="fixed right-7 top-24 bg-[#1d1d1f] text-white px-5 py-3.5 rounded-xl text-[13px] font-medium flex items-center gap-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.2)] z-[9999]"
-            style={{
-              animation: "slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
-            }}
+            style={{ animation: "slideInFromRight 0.35s cubic-bezier(0.16, 1, 0.3, 1)" }}
           >
+            <style>{`@keyframes slideInFromRight { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }`}</style>
             {toast.type === "error" ? <XIcon /> : <CheckIcon />}
             {toast.message}
           </div>
@@ -166,7 +165,7 @@ const CreateEvent = () => {
           <p className="text-sm text-gray-400 mt-1">Configurez facilement tous les détails de votre événement en une seule passe.</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6 pb-24">
+        <form onSubmit={handleSubmit} className="space-y-6">
           
           {/* Section 1: Informations Générales */}
           <div className="bg-white rounded-[24px] shadow-[0_2px_10px_rgb(0,0,0,0.02)] border border-gray-100 overflow-hidden">
@@ -380,25 +379,24 @@ const CreateEvent = () => {
             </div>
           </div>
 
-          <div className="pt-4 flex items-center justify-end gap-3 sticky bottom-8 drop-shadow-2xl">
+          <div className="flex items-center justify-end gap-3 pt-2 pb-8">
             <button
               type="button"
               onClick={() => navigate(-1)}
-              className="px-6 py-3.5 bg-white border border-gray-200 text-sm font-bold text-slate-700 hover:bg-gray-50 rounded-xl transition-all shadow-sm"
+              className="px-6 py-2.5 bg-white border border-gray-200 text-sm font-bold text-slate-700 hover:bg-gray-50 rounded-xl transition-all shadow-sm"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-8 py-3.5 bg-[#0088FF] hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-500/30 active:scale-95 disabled:opacity-70 disabled:pointer-events-none flex items-center gap-2"
+              className="px-8 py-2.5 bg-[#0088FF] hover:bg-blue-700 text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-blue-500/20 active:scale-95 disabled:opacity-70 disabled:pointer-events-none flex items-center gap-2"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckIcon />}
-              Publier l'événement
+              {editEvent ? "Enregistrer les modifications" : "Publier l'événement"}
             </button>
           </div>
         </form>
-
       </div>
     </div>
   );

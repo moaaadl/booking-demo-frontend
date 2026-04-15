@@ -84,9 +84,9 @@ export const updateMyNotifications = async (notifications) => {
   }
 };
 
-export const deleteMyAccount = async () => {
+export const deleteMyAccount = async ({ email, password }) => {
   try {
-    const response = await api.delete("/user");
+    const response = await api.delete("/user", { data: { email, password } });
     return response.data;
   } catch (error) {
     handleApiError(error);

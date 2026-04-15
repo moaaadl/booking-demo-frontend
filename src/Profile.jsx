@@ -23,7 +23,6 @@ const EMPTY_FORM = {
 const DEFAULT_NOTIFICATIONS = {
   reminders: true,
   newEvents: true,
-  promotions: false,
 };
 
 const EMPTY_PASSWORD_FORM = {
@@ -84,6 +83,10 @@ function Profile() {
   const [toast, setToast] = useState(null);
   const [notifications, setNotifications] = useState(DEFAULT_NOTIFICATIONS);
   const [passwordForm, setPasswordForm] = useState(EMPTY_PASSWORD_FORM);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteForm, setDeleteForm] = useState({ email: "", password: "" });
+  const [deleteError, setDeleteError] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     const token = getAuthToken();
@@ -298,6 +301,23 @@ function Profile() {
     }
   };
 
+  const handleDeleteAccount = async () => {
+    setDeleteError("");
+    if (!deleteForm.email || !deleteForm.password) {
+      setDeleteError("Veuillez remplir tous les champs.");
+      return;
+    }
+    setIsDeleting(true);
+    try {
+      await deleteMyAccount({ email: deleteForm.email, password: deleteForm.password });
+      handleLogout();
+    } catch (error) {
+      setDeleteError(error.message || "Email ou mot de passe incorrect.");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   const handlePhotoChange = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -392,12 +412,13 @@ function Profile() {
 
         <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-12 h-12 rounded-full bg-[#2A8BE7] text-white font-bold grid place-items-center overflow-hidden">
+            <div className="w-12 h-12 rounded-full bg-[#2A8BE7] text-white font-bold grid place-items-center overflow-hidden text-sm">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
-                  alt="Photo de profil"
+                  alt=""
                   className="w-full h-full object-cover"
+                  onError={() => setAvatarUrl("")}
                 />
               ) : (
                 getInitials(form.name, form.email)
@@ -552,7 +573,7 @@ function Profile() {
             <button
               type="button"
               onClick={() => handleNotificationToggle("reminders")}
-              className={`relative w-11 h-6 rounded-full transition ${
+              className={`relative w-11 h-6 rounded-full transition cursor-pointer ${
                 notifications.reminders ? "bg-emerald-500" : "bg-slate-300"
               }`}
             >
@@ -564,7 +585,7 @@ function Profile() {
             </button>
           </div>
 
-          <div className="flex items-center justify-between py-3 border-b border-slate-100">
+          <div className="flex items-center justify-between py-3">
             <div>
               <p className="text-sm font-semibold text-slate-700">
                 Nouveaux événements
@@ -576,35 +597,13 @@ function Profile() {
             <button
               type="button"
               onClick={() => handleNotificationToggle("newEvents")}
-              className={`relative w-11 h-6 rounded-full transition ${
+              className={`relative w-11 h-6 rounded-full transition cursor-pointer ${
                 notifications.newEvents ? "bg-emerald-500" : "bg-slate-300"
               }`}
             >
               <span
                 className={`absolute top-1 w-4 h-4 rounded-full bg-white transition ${
                   notifications.newEvents ? "left-6" : "left-1"
-                }`}
-              />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between py-3">
-            <div>
-              <p className="text-sm font-semibold text-slate-700">
-                Promotions & offres
-              </p>
-              <p className="text-xs text-slate-400">Réductions et codes promo</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleNotificationToggle("promotions")}
-              className={`relative w-11 h-6 rounded-full transition ${
-                notifications.promotions ? "bg-emerald-500" : "bg-slate-300"
-              }`}
-            >
-              <span
-                className={`absolute top-1 w-4 h-4 rounded-full bg-white transition ${
-                  notifications.promotions ? "left-6" : "left-1"
                 }`}
               />
             </button>
@@ -624,16 +623,11 @@ function Profile() {
           </button>
           <button
             type="button"
-            className="w-full text-left py-3 text-sm font-medium text-red-500 hover:text-red-600"
-            onClick={async () => {
-              if (window.confirm("Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.")) {
-                try {
-                  await deleteMyAccount();
-                  handleLogout();
-                } catch (error) {
-                  setToast({ type: "error", message: error.message || "Impossible de supprimer le compte." });
-                }
-              }
+            className="w-full text-left py-3 text-sm font-medium text-red-500 hover:text-red-600 cursor-pointer"
+            onClick={() => {
+              setDeleteForm({ email: form.email, password: "" });
+              setDeleteError("");
+              setShowDeleteModal(true);
             }}
           >
             Supprimer mon compte
@@ -653,6 +647,105 @@ function Profile() {
       </main>
       <Footer />
       </div>
+
+      {/* ── Delete account modal ── */}
+      {showDeleteModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={(e) => { if (e.target === e.currentTarget) setShowDeleteModal(false); }}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-[0_24px_60px_-12px_rgba(0,0,0,0.2)] w-full max-w-md p-6 space-y-5"
+            style={{ animation: "slideInUp 0.25s cubic-bezier(0.16,1,0.3,1)" }}
+          >
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-[18px] font-black text-slate-900 leading-tight">
+                  Supprimer mon compte
+                </h2>
+                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                  Cette action est irréversible. Confirmez avec vos identifiants.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                className="text-slate-300 hover:text-slate-500 transition-colors cursor-pointer shrink-0 mt-0.5"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+
+            {/* Fields */}
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-500 block">
+                  Adresse e-mail
+                </label>
+                <input
+                  type="email"
+                  value={deleteForm.email}
+                  onChange={(e) => setDeleteForm(f => ({ ...f, email: e.target.value }))}
+                  placeholder="nom@eventify.ma"
+                  className="w-full px-4 py-3 bg-[#F8F9FB] border border-transparent rounded-xl focus:ring-2 focus:ring-red-100 focus:border-red-300 outline-none transition-all text-sm placeholder:text-gray-400 text-gray-800"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-500 block">
+                  Mot de passe
+                </label>
+                <input
+                  type="password"
+                  value={deleteForm.password}
+                  onChange={(e) => setDeleteForm(f => ({ ...f, password: e.target.value }))}
+                  placeholder="••••••••"
+                  className="w-full px-4 py-3 bg-[#F8F9FB] border border-transparent rounded-xl focus:ring-2 focus:ring-red-100 focus:border-red-300 outline-none transition-all text-sm placeholder:text-gray-400 text-gray-800"
+                />
+              </div>
+            </div>
+
+            {/* Error */}
+            {deleteError && (
+              <div className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-100 rounded-xl">
+                <XIcon />
+                <p className="text-xs font-semibold text-red-600">{deleteError}</p>
+              </div>
+            )}
+
+            {/* Actions */}
+            <div className="flex gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                className="flex-1 py-3 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                disabled={isDeleting}
+                className="flex-1 py-3 rounded-xl text-sm font-bold text-white bg-red-500 hover:bg-red-600 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition-all shadow-sm shadow-red-200 cursor-pointer"
+              >
+                {isDeleting
+                  ? <span className="flex items-center justify-center gap-2"><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin inline-block" />Suppression...</span>
+                  : "Supprimer définitivement"
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <style>{`
+        @keyframes slideInUp {
+          from { opacity: 0; transform: translateY(16px) scale(0.97); }
+          to   { opacity: 1; transform: translateY(0)   scale(1);    }
+        }
+      `}</style>
     </div>
   );
 }

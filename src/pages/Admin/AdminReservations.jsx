@@ -142,45 +142,33 @@ const AdminReservations = () => {
     {
       label: 'Total réservations',
       value: stats.total || 0,
-      icon: <Ticket size={22} />,
-      iconBg: 'bg-blue-50',
-      iconColor: 'text-blue-600',
-      accent: 'border-l-blue-500',
     },
     {
       label: 'Confirmées',
       value: stats.confirmees || 0,
-      icon: <CheckCircle size={22} />,
-      iconBg: 'bg-emerald-50',
-      iconColor: 'text-emerald-600',
-      accent: 'border-l-emerald-500',
+      badge: { bg: 'bg-emerald-50', text: 'text-emerald-600', icon: <CheckCircle size={11} className="mr-0.5" />, label: 'Validé' }
     },
     {
       label: 'En attente',
       value: stats.en_attente || 0,
-      icon: <Clock size={22} />,
-      iconBg: 'bg-amber-50',
-      iconColor: 'text-amber-600',
-      accent: 'border-l-amber-500',
+      badge: { bg: 'bg-amber-50', text: 'text-amber-700', icon: <Clock size={11} className="mr-0.5" />, label: 'Action requise' }
     },
     {
       label: 'Annulées',
       value: stats.annulees || 0,
-      icon: <XCircle size={22} />,
-      iconBg: 'bg-red-50',
-      iconColor: 'text-red-600',
-      accent: 'border-l-red-500',
+      badge: stats.annulees > 0 ? { bg: 'bg-red-50', text: 'text-red-700', icon: <XCircle size={11} className="mr-0.5" />, label: 'Annulé' } : null,
+      danger: true
     },
   ];
 
   /* ─── render ─── */
   return (
-    <div className="space-y-6 max-w-7xl mx-auto p-6">
+    <div className="p-6 max-w-7xl mx-auto space-y-6 flex-1 min-w-0">
       {/* ══════ HEADER ══════ */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Réservations</h1>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-slate-500 mt-1">
             Gérer et suivre toutes les réservations de la plateforme.
           </p>
         </div>
@@ -189,7 +177,7 @@ const AdminReservations = () => {
           id="export-csv-btn"
           onClick={handleExport}
           disabled={exporting}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 text-white text-sm font-medium rounded-xl hover:bg-slate-800 transition-all disabled:opacity-50 shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 text-sm font-medium rounded-lg transition-all disabled:opacity-50 shadow-sm cursor-pointer"
         >
           {exporting ? (
             <Loader2 size={16} className="animate-spin" />
@@ -202,37 +190,44 @@ const AdminReservations = () => {
 
       {/* ══════ KPI CARDS ══════ */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpis.map((kpi) => (
+        {kpis.map((kpi, idx) => (
           <div
             key={kpi.label}
-            className={`bg-white rounded-xl shadow-sm border border-slate-200 border-l-4 ${kpi.accent} p-5`}
+            className={`bg-white rounded-xl shadow-sm border p-5 ${
+              kpi.danger ? 'border-red-200 bg-red-50/30' : 'border-slate-200'
+            }`}
           >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-500 mb-1">
-                  {kpi.label}
-                </p>
-                <p className="text-3xl font-bold text-slate-900">{fmt(kpi.value)}</p>
-              </div>
-              <div className={`${kpi.iconBg} ${kpi.iconColor} p-3 rounded-xl`}>{kpi.icon}</div>
+            <span className={`text-sm font-medium ${kpi.danger ? 'text-red-800' : 'text-slate-500'}`}>
+              {kpi.label}
+            </span>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className={`text-3xl font-bold ${kpi.danger ? 'text-red-900' : 'text-slate-900'}`}>
+                {fmt(kpi.value)}
+              </span>
+              {kpi.badge && (
+                <span className={`inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full ${kpi.badge.bg} ${kpi.badge.text}`}>
+                  {kpi.badge.icon}
+                  {kpi.badge.label}
+                </span>
+              )}
             </div>
           </div>
         ))}
       </div>
 
-      {/* ══════ FILTERS BAR ══════ */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Status tabs */}
-          <div className="flex overflow-x-auto gap-2">
+      {/* ══════ TABLE ══════ */}
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col">
+        {/* ══════ FILTERS BAR ══════ */}
+        <div className="flex flex-col border-b border-slate-200">
+          <div className="flex overflow-x-auto hide-scrollbar px-6 pt-2">
             {TABS.map((tab) => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 cursor-pointer whitespace-nowrap ${
+                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors cursor-pointer ${
                   activeTab === tab.key
-                    ? 'bg-blue-50 text-blue-700 font-semibold'
-                    : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                    ? 'border-blue-600 text-blue-600'
+                    : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
                 }`}
               >
                 {tab.label}
@@ -240,14 +235,28 @@ const AdminReservations = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Event dropdown */}
-            <div className="relative">
+          <div className="p-4 flex flex-col sm:flex-row gap-3 bg-slate-50/50">
+            <div className="relative flex-1">
+              <Search
+                size={18}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                id="reservation-search"
+                type="text"
+                placeholder="Rechercher référence, client…"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
+              />
+            </div>
+            
+            <div className="sm:w-64 relative">
               <select
                 id="event-filter"
                 value={eventFilter}
                 onChange={(e) => setEventFilter(e.target.value)}
-                className="appearance-none pl-4 pr-10 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mb bg-white min-w-[200px] cursor-pointer"
+                className="w-full appearance-none pl-4 pr-10 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white cursor-pointer"
               >
                 <option value="">Tous les événements</option>
                 {events.map((ev) => (
@@ -261,29 +270,10 @@ const AdminReservations = () => {
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
               />
             </div>
-
-            {/* Search */}
-            <div className="relative flex-1 max-w-xs">
-              <Search
-                size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-              <input
-                id="reservation-search"
-                type="text"
-                placeholder="Rechercher référence, client…"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white"
-              />
-            </div>
           </div>
         </div>
-      </div>
 
-      {/* ══════ TABLE ══════ */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden min-h-[400px]">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto min-h-[400px]">
           <table className="w-full text-left text-sm whitespace-nowrap">
             <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500">
               <tr>
@@ -404,7 +394,13 @@ const AdminReservations = () => {
 
                     {/* Date */}
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="text-sm text-slate-500">{r.date || '—'}</span>
+                      <span className="text-sm text-slate-500">
+                        {r.date ? new Date(r.date.replace(' ', 'T')).toLocaleDateString('fr-FR', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric'
+                        }) : '—'}
+                      </span>
                     </td>
                   </tr>
                 ))

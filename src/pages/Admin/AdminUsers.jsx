@@ -2,7 +2,8 @@ import { useEffect, useState, useCallback } from 'react';
 import {
   Users, Eye, CircleSlash, LockOpen, Loader2,
   Search, ChevronLeft, ChevronRight,
-  TrendingUp, UserCheck, Briefcase, ShieldOff
+  TrendingUp, UserCheck, Briefcase, ShieldOff,
+  X, Mail, Phone, Calendar as CalendarIcon
 } from 'lucide-react';
 import api from '@/lib/api';
 
@@ -20,6 +21,8 @@ const AdminUsers = () => {
   const [pagination, setPagination] = useState(null);
   const [stats, setStats]           = useState({ total: 0, clients: 0, organisateurs: 0, suspendus: 0 });
   const [actionLoading, setActionLoading] = useState(null);
+  const [selectedUser, setSelectedUser]   = useState(null);
+  const [isModalOpen, setIsModalOpen]     = useState(false);
 
   const fetchUsers = useCallback(async () => {
     setLoading(true);
@@ -128,9 +131,6 @@ const AdminUsers = () => {
           <span className="text-sm font-medium text-slate-500">Total inscrits</span>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-bold text-slate-900">{stats.total.toLocaleString('fr-FR')}</span>
-            <span className="inline-flex items-center text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-              <TrendingUp size={11} className="mr-0.5" />+12%
-            </span>
           </div>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
@@ -250,9 +250,13 @@ const AdminUsers = () => {
                     <td className="px-6 py-4 text-slate-600 text-sm">{user.inscrit_le || '—'}</td>
 
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
-                        {user.reservation_count ?? 0}
-                      </span>
+                      {user.role === 'organisateur' ? (
+                        <span className="text-slate-400 text-xs italic">—</span>
+                      ) : (
+                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+                          {user.reservation_count ?? 0}
+                        </span>
+                      )}
                     </td>
 
                     <td className="px-6 py-4">
@@ -270,12 +274,13 @@ const AdminUsers = () => {
                     </td>
 
                     <td className="px-6 py-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center justify-end gap-1.5">
                         {actionLoading === user.id ? (
                           <Loader2 size={18} className="animate-spin text-slate-400" />
                         ) : (
                           <>
                             <button
+                              onClick={() => { setSelectedUser(user); setIsModalOpen(true); }}
                               className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                               title="Voir le profil"
                             >
@@ -339,6 +344,105 @@ const AdminUsers = () => {
           </div>
         )}
       </div>
+
+      {/* User Details Modal */}
+      {isModalOpen && selectedUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm transition-all duration-200">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden flex flex-col transform transition-all">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+              <h3 className="text-lg font-semibold text-slate-900">Profil Utilisateur</h3>
+              <button
+                onClick={() => { setIsModalOpen(false); setSelectedUser(null); }}
+                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6">
+              {/* Profile Header */}
+              <div className="flex items-center gap-4 mb-6">
+                <div className={`w-16 h-16 bg-gradient-to-br ${avatarColors[selectedUser.id % avatarColors.length]} rounded-full flex items-center justify-center text-white text-xl font-bold shrink-0 border-2 border-white shadow-sm`}>
+                  {selectedUser.avatar
+                    ? <img src={selectedUser.avatar} alt={selectedUser.name} className="w-full h-full rounded-full object-cover" />
+                    : getInitials(selectedUser.name)}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h4 className="text-xl font-bold text-slate-900 truncate">{selectedUser.name}</h4>
+                  <div className="mt-1 flex items-center gap-2">
+                    {getRoleBadge(selectedUser.role)}
+                    {selectedUser.is_suspended && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold tracking-wider bg-red-100 text-red-700">
+                        SUSPENDU
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* User Infomration List */}
+              <div className="space-y-4 bg-slate-50/50 p-4 rounded-xl border border-slate-100">
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wide">Contact</span>
+                  <div className="flex items-center gap-2 text-sm text-slate-700">
+                    <Mail size={15} className="text-slate-400" />
+                    {selectedUser.email}
+                  </div>
+                  {selectedUser.phone && (
+                    <div className="flex items-center gap-2 text-sm text-slate-700 mt-1.5">
+                      <Phone size={15} className="text-slate-400" />
+                      {selectedUser.phone}
+                    </div>
+                  )}
+                </div>
+                
+                <div className="h-px bg-slate-200 w-full" />
+
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wide">Inscription & Activité</span>
+                  <div className="flex items-center gap-2 text-sm text-slate-700">
+                    <CalendarIcon size={15} className="text-slate-400" />
+                    Inscrit le {selectedUser.inscrit_le || "Non spécifié"}
+                  </div>
+                  {selectedUser.role !== 'organisateur' && (
+                    <div className="flex items-center gap-2 text-sm text-slate-700 mt-1.5">
+                      <Briefcase size={15} className="text-slate-400" />
+                      {selectedUser.reservation_count ?? 0} réservations effectuées
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="px-6 py-4 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
+              <button
+                onClick={() => { setIsModalOpen(false); setSelectedUser(null); }}
+                className="px-4 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 hover:text-slate-900 rounded-lg transition-all"
+              >
+                Fermer
+              </button>
+              {selectedUser.is_suspended ? (
+                <button
+                  onClick={() => { handleUnsuspend(selectedUser.id); setIsModalOpen(false); setSelectedUser(null); }}
+                  className="px-4 py-2 text-sm font-medium text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-all"
+                >
+                  Lever la suspension
+                </button>
+              ) : (
+                <button
+                  onClick={() => { handleSuspend(selectedUser.id); setIsModalOpen(false); setSelectedUser(null); }}
+                  className="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-all"
+                >
+                  Suspendre
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

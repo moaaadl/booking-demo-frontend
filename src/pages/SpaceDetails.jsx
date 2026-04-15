@@ -323,32 +323,36 @@ const SpaceDetails = () => {
               <div>
                 <div className="flex justify-between items-end mb-6">
                   <h2 className="text-xl font-extrabold text-gray-900">Emplacement</h2>
-                  <a 
-                    href={`https://www.google.com/maps/dir/?api=1&destination=${space.lat},${space.lng}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center text-[#006AFF] text-sm font-semibold hover:underline"
-                  >
-                    <Navigation className="w-4 h-4 mr-1.5" />
-                    Obtenir l'itinéraire
-                  </a>
+                  {space.lat && space.lng && (
+                    <a 
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${space.lat},${space.lng}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center text-[#006AFF] text-sm font-semibold hover:underline"
+                    >
+                      <Navigation className="w-4 h-4 mr-1.5" />
+                      Obtenir l'itinéraire
+                    </a>
+                  )}
                 </div>
-                <div className="relative bg-gray-100 rounded-3xl overflow-hidden h-[300px] z-0 mb-6">
-                  <MapContainer
-                    center={[space.lat, space.lng]}
-                    zoom={15}
-                    scrollWheelZoom={false}
-                    className="w-full h-full"
-                  >
-                    <TileLayer
-                      attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-                      url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-                    />
-                    <Marker position={[space.lat, space.lng]}>
-                      <Popup>{space.title}</Popup>
-                    </Marker>
-                  </MapContainer>
-                </div>
+                {space.lat && space.lng && (
+                  <div className="relative bg-gray-100 rounded-3xl overflow-hidden h-[300px] z-0 mb-6">
+                    <MapContainer
+                      center={[space.lat, space.lng]}
+                      zoom={15}
+                      scrollWheelZoom={false}
+                      className="w-full h-full"
+                    >
+                      <TileLayer
+                        attribution='&copy; <a href="https://carto.com/">CARTO</a>'
+                        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                      />
+                      <Marker position={[space.lat, space.lng]}>
+                        <Popup>{space.title}</Popup>
+                      </Marker>
+                    </MapContainer>
+                  </div>
+                )}
 
                 <div className="flex items-center gap-4 bg-white border border-gray-100 p-6 rounded-3xl shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-500">
                   <div className="bg-blue-50 p-3 rounded-2xl">
