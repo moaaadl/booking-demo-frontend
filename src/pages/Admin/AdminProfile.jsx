@@ -137,7 +137,7 @@ const AdminProfile = () => {
       window.dispatchEvent(new Event("authChanged"));
 
       setToast({ type: "success", message: "Image de profil mise à jour." });
-    } catch (err) {
+    } catch {
       setToast({ type: "error", message: "Erreur lors de la mise à jour de l'image." });
     }
   };

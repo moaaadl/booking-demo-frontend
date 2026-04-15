@@ -94,7 +94,9 @@ const AdminLayout = () => {
     try {
       await api.patch('/user/notifications/read-all');
       fetchNotifications();
-    } catch (e) {}
+    } catch {
+      // Ignorer si échec
+    }
   };
 
   /**

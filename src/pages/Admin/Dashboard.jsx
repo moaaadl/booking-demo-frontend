@@ -231,7 +231,9 @@ const AdminDashboard = () => {
         if (echoRef.current && channelRef.current) {
           echoRef.current.leave('admin-dashboard');
         }
-      } catch (_) {}
+      } catch {
+        // Ignorer l'erreur
+      }
     };
   }, [flashItem]);
 
