@@ -157,9 +157,6 @@ const UpcomingEvents = () => {
 
   const visibleItems = filteredItems.slice(0, visibleCount);
 
-  // Pick the best featured event (first event item)
-  const featuredEvent = items.find((i) => i._type === "event");
-
   return (
     <div className="bg-white min-h-screen">
       {/* Toast */}
@@ -170,81 +167,51 @@ const UpcomingEvents = () => {
         </div>
       )}
 
-      {/* ── Hero banner ──────────────────────────────────────────────────── */}
-      {(nextEvent || featuredEvent) && !loading && (() => {
-        const ev = nextEvent
-          ? {
-              isPersonal: true,
-              title: nextEvent.title,
-              date: `${nextEvent.date}, ${nextEvent.time}`,
-              seats: `${nextEvent.nb_tickets} billet${nextEvent.nb_tickets > 1 ? 's' : ''}`,
-              price: null,
-              image: nextEvent.image,
-              id: nextEvent.event_id,
-              reference: nextEvent.reference,
-            }
-          : {
-              isPersonal: false,
-              title: featuredEvent.title || featuredEvent.name,
-              date: featuredEvent.date ? formatDate(featuredEvent.date) + (featuredEvent.time ? `, ${featuredEvent.time}` : '') : null,
-              seats: featuredEvent.remaining_seats != null ? `${featuredEvent.remaining_seats} places restantes` : null,
-              price: getItemPrice(featuredEvent),
-              image: featuredEvent.cover_image,
-              id: featuredEvent.id,
-            };
+      {/* ── Hero banner ── only shown when user has an upcoming reservation ── */}
+      {nextEvent && nextEvent.title && !loading && (
+        <div className="relative w-full h-48 sm:h-56 overflow-hidden">
+          {/* Background image */}
+          {nextEvent.image ? (
+            <img src={nextEvent.image} alt={nextEvent.title} className="absolute inset-0 w-full h-full object-cover" />
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-800 to-slate-700" />
+          )}
+          {/* Dark gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/20" />
 
-        return (
-          <div className="relative w-full h-48 sm:h-56 overflow-hidden">
-            {/* Background image */}
-            {ev.image ? (
-              <img src={ev.image} alt={ev.title} className="absolute inset-0 w-full h-full object-cover" />
-            ) : (
-              <div className="absolute inset-0 bg-gradient-to-r from-slate-800 to-slate-700" />
-            )}
-            {/* Dark gradient overlay */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/55 to-black/20" />
-
-            {/* Content */}
-            <div className="relative h-full max-w-7xl mx-auto px-6 lg:px-8 flex items-center justify-between gap-6">
-              <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-black text-white/60 uppercase tracking-[0.2em] mb-2">
-                  {ev.isPersonal ? 'Votre prochain événement' : 'Prochain événement'}
-                </p>
-                <h2 className="text-xl sm:text-2xl font-black text-white leading-tight mb-3 line-clamp-2">{ev.title}</h2>
-                <div className="flex flex-wrap items-center gap-4">
-                  {ev.date && (
-                    <span className="flex items-center gap-1.5 text-[13px] text-white/80 font-medium">
-                      <Calendar className="w-3.5 h-3.5 shrink-0" />
-                      {ev.date}
-                    </span>
-                  )}
-                  {ev.seats && (
-                    <span className="flex items-center gap-1.5 text-[13px] text-white/80 font-medium">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z"/>
-                      </svg>
-                      {ev.seats}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div className="shrink-0">
-                {ev.isPersonal ? (
-                  <Link to="/mes-reservations"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 rounded-xl text-[13px] font-bold hover:bg-gray-100 transition-colors shadow-lg">
-                    Voir mon billet
-                  </Link>
-                ) : (
-                  <Link to={`/events/${ev.id}`}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 rounded-xl text-[13px] font-bold hover:bg-gray-100 transition-colors shadow-lg">
-                    {ev.price > 0 ? `Réserver MAD ${Math.round(ev.price)}` : 'Voir l\'événement'}
-                  </Link>
+          {/* Content */}
+          <div className="relative h-full max-w-7xl mx-auto px-6 lg:px-8 flex items-center justify-between gap-6">
+            <div className="flex-1 min-w-0">
+              <p className="text-[10px] font-black text-white/60 uppercase tracking-[0.2em] mb-2">
+                Votre prochain événement
+              </p>
+              <h2 className="text-xl sm:text-2xl font-black text-white leading-tight mb-3 line-clamp-2">{nextEvent.title}</h2>
+              <div className="flex flex-wrap items-center gap-4">
+                {nextEvent.date && nextEvent.time && (
+                  <span className="flex items-center gap-1.5 text-[13px] text-white/80 font-medium">
+                    <Calendar className="w-3.5 h-3.5 shrink-0" />
+                    {nextEvent.date}, {nextEvent.time}
+                  </span>
+                )}
+                {nextEvent.nb_tickets != null && (
+                  <span className="flex items-center gap-1.5 text-[13px] text-white/80 font-medium">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v2z"/>
+                    </svg>
+                    {nextEvent.nb_tickets} billet{nextEvent.nb_tickets > 1 ? 's' : ''}
+                  </span>
                 )}
               </div>
             </div>
+            <div className="shrink-0">
+              <Link to="/mes-reservations"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 rounded-xl text-[13px] font-bold hover:bg-gray-100 transition-colors shadow-lg">
+                Voir mon billet
+              </Link>
+            </div>
           </div>
-        );
-      })()}
+        </div>
+      )}
 
       {/* ── Discover section ──────────────────────────────────────────────── */}
       <div className="max-w-7xl mx-auto px-6 lg:px-8 py-10">

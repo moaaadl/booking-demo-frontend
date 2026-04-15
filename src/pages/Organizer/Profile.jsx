@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { BadgeCheck, User as UserIcon, Lock, Bell, LogOut, Trash2, Mail, Phone, Globe, Shield, CalendarDays, Users, TrendingUp } from "lucide-react";
+import { BadgeCheck, User as UserIcon, Lock, LogOut, Trash2, Mail, Phone, Globe, Shield, CalendarDays, Users, TrendingUp, AlertTriangle, X } from "lucide-react";
 import api, { setAuthToken } from "@/lib/api";
+import { deleteMyAccount } from "@/services/profileService";
 
 const XIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -43,6 +44,11 @@ const OrganizerProfile = () => {
     password_confirmation: "",
   });
 
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteForm, setDeleteForm] = useState({ email: "", password: "" });
+  const [deleteError, setDeleteError] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+
   useEffect(() => {
     fetchProfile();
   }, []);
@@ -83,19 +89,6 @@ const OrganizerProfile = () => {
       [section]: {
         ...prev[section],
         [field]: value,
-      },
-    }));
-  };
-
-  const handleToggle = (key) => {
-    setProfileData((prev) => ({
-      ...prev,
-      organizer: {
-        ...prev.organizer,
-        notification_preferences: {
-          ...prev.organizer.notification_preferences,
-          [key]: !prev.organizer.notification_preferences[key],
-        },
       },
     }));
   };
@@ -188,6 +181,28 @@ const OrganizerProfile = () => {
       
       window.dispatchEvent(new Event("authChanged"));
       window.location.href = '/login';
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!deleteForm.email || !deleteForm.password) {
+      setDeleteError("Veuillez remplir tous les champs.");
+      return;
+    }
+    setIsDeleting(true);
+    setDeleteError("");
+    try {
+      await deleteMyAccount({ email: deleteForm.email, password: deleteForm.password });
+      setAuthToken("");
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      localStorage.removeItem("eventefy_token");
+      localStorage.removeItem("authToken");
+      localStorage.removeItem("accessToken");
+      window.location.href = "/login";
+    } catch (err) {
+      setDeleteError(err.response?.data?.message || "Email ou mot de passe incorrect.");
+      setIsDeleting(false);
     }
   };
 
@@ -352,44 +367,6 @@ const OrganizerProfile = () => {
                 </div>
               </div>
 
-              {/* Notifications */}
-              <div className="bg-white rounded-[24px] border border-gray-100 shadow-[0_2px_10px_rgb(0,0,0,0.02)] overflow-hidden">
-                <div className="px-8 py-6 border-b border-gray-100 flex items-center gap-3">
-                  <div className="bg-orange-50 p-2 rounded-xl text-orange-500">
-                    <Bell className="w-5 h-5" />
-                  </div>
-                  <h2 className="text-lg font-black text-gray-900 tracking-tight">Notifications</h2>
-                </div>
-                <div className="p-8 space-y-6">
-                  {[
-                    { key: "new_reservations", title: "Nouvelles réservations", desc: "Soyez alerté lorsqu'un participant réserve un billet." },
-                    { key: "cancellations", title: "Annulations", desc: "Recevez une notification en cas d'annulation." },
-                    { key: "weekly_report", title: "Rapport hebdomadaire", desc: "Résumé de vos revenus et statistiques." },
-                    { key: "product_updates", title: "Mises à jour produit", desc: "Soyez informé des nouvelles fonctionnalités." },
-                  ].map((item) => (
-                    <div key={item.key} className="flex items-center justify-between gap-4">
-                      <div>
-                        <h4 className="text-sm font-bold text-gray-900">{item.title}</h4>
-                        <p className="text-xs font-medium text-gray-500 mt-0.5">{item.desc}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleToggle(item.key)}
-                        className={`w-12 h-6 rounded-full p-1 transition-colors duration-200 ease-in-out relative ${
-                          profileData.organizer.notification_preferences[item.key] ? "bg-blue-600" : "bg-gray-200"
-                        }`}
-                      >
-                        <div
-                          className={`w-4 h-4 bg-white rounded-full shadow-sm transform transition-transform duration-200 ease-in-out ${
-                            profileData.organizer.notification_preferences[item.key] ? "translate-x-6" : "translate-x-0"
-                          }`}
-                        />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
             </div>
 
             {/* Right Column (Security & Account) */}
@@ -462,7 +439,8 @@ const OrganizerProfile = () => {
                     <LogOut className="w-4 h-4 text-gray-400 group-hover:text-gray-600" />
                   </button>
                   <button
-                    className="w-full flex items-center justify-between p-3 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50 transition-colors group"
+                    onClick={() => { setShowDeleteModal(true); setDeleteForm({ email: profileData.user.email, password: "" }); setDeleteError(""); }}
+                    className="w-full flex items-center justify-between p-3 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50 transition-colors group cursor-pointer"
                   >
                     Supprimer mon compte
                     <Trash2 className="w-4 h-4 text-red-300 group-hover:text-red-500" />
@@ -474,6 +452,81 @@ const OrganizerProfile = () => {
           </div>
         </div>
       </div>
+
+      {/* Delete Account Modal */}
+      {showDeleteModal && (
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[9999] p-4"
+          onClick={(e) => { if (e.target === e.currentTarget) setShowDeleteModal(false); }}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
+            style={{ animation: "slideInUp 0.3s cubic-bezier(0.16,1,0.3,1)" }}
+          >
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-5">
+                <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center">
+                  <AlertTriangle className="w-6 h-6 text-red-500" />
+                </div>
+                <button onClick={() => setShowDeleteModal(false)} className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
+                  <X className="w-4 h-4 text-gray-500" />
+                </button>
+              </div>
+              <h3 className="text-lg font-black text-slate-900 mb-1">Supprimer mon compte</h3>
+              <p className="text-sm text-gray-500 mb-6">Cette action est irréversible. Confirmez avec votre email et mot de passe.</p>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1.5">Adresse e-mail</label>
+                  <input
+                    type="email"
+                    value={deleteForm.email}
+                    onChange={(e) => setDeleteForm(f => ({ ...f, email: e.target.value }))}
+                    placeholder="votre@email.com"
+                    className="w-full h-11 bg-slate-50 border border-gray-200 rounded-xl px-4 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-red-100 focus:border-red-300 transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block mb-1.5">Mot de passe</label>
+                  <input
+                    type="password"
+                    value={deleteForm.password}
+                    onChange={(e) => setDeleteForm(f => ({ ...f, password: e.target.value }))}
+                    placeholder="••••••••"
+                    className="w-full h-11 bg-slate-50 border border-gray-200 rounded-xl px-4 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-red-100 focus:border-red-300 transition-all"
+                  />
+                </div>
+              </div>
+
+              {deleteError && (
+                <div className="mt-4 p-3 bg-red-50 border border-red-100 rounded-xl">
+                  <p className="text-xs text-red-600 font-semibold">{deleteError}</p>
+                </div>
+              )}
+
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={() => setShowDeleteModal(false)}
+                  disabled={isDeleting}
+                  className="flex-1 h-11 bg-gray-100 hover:bg-gray-200 text-slate-700 text-sm font-bold rounded-xl transition-colors disabled:opacity-50"
+                >
+                  Annuler
+                </button>
+                <button
+                  onClick={handleDeleteAccount}
+                  disabled={isDeleting}
+                  className="flex-1 h-11 bg-red-500 hover:bg-red-600 text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {isDeleting ? (
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : "Supprimer définitivement"}
+                </button>
+              </div>
+            </div>
+          </div>
+          <style>{`@keyframes slideInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }`}</style>
+        </div>
+      )}
 
       {/* Sticky Save Button */}
       <div className="absolute bottom-0 left-0 right-0 bg-white/80 backdrop-blur-md border-t border-gray-100 p-6 flex justify-end px-8 z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">

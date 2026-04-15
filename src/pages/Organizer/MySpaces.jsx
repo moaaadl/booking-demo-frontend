@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Search, MapPin, Building2, Users, Pencil, Trash2, ChevronLeft, ChevronRight, AlertTriangle, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api from '@/lib/api';
@@ -11,6 +11,7 @@ const MySpaces = () => {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
+  const searchDebounceRef = useRef(null);
 
   // Modal State
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -65,6 +66,15 @@ const MySpaces = () => {
     } finally {
       setIsDeleting(false);
     }
+  };
+
+  const handleSearchChange = (value) => {
+    setSearchInput(value);
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    searchDebounceRef.current = setTimeout(() => {
+      setSearch(value);
+      setCurrentPage(1);
+    }, 300);
   };
 
   const handleEdit = (space) => {
@@ -141,15 +151,12 @@ const MySpaces = () => {
             <p className="text-sm text-gray-400 mt-1">Gérez vos espaces de location et suivez vos réservations.</p>
           </div>
           <div className="flex items-center gap-3">
-            <form onSubmit={(e) => { e.preventDefault(); setCurrentPage(1); setSearch(searchInput); }} className="relative">
+            <div className="relative">
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchInput}
-                onChange={(e) => {
-                  setSearchInput(e.target.value);
-                  if (e.target.value === '') { setSearch(''); setCurrentPage(1); }
-                }}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Rechercher..."
                 className="pl-9 pr-8 py-2.5 bg-white border border-gray-200 text-sm font-medium text-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-[#0088FF]/20 focus:border-[#0088FF] transition-all w-64 shadow-sm"
               />
@@ -162,7 +169,7 @@ const MySpaces = () => {
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
-            </form>
+            </div>
             <button 
               onClick={() => navigate('/organisateur/create-space')}
               className="px-4 py-2.5 bg-[#0088FF] text-white text-sm font-semibold rounded-xl hover:bg-[#0077EE] transition-all duration-200 shadow-lg shadow-[#0088FF]/20"
@@ -204,7 +211,10 @@ const MySpaces = () => {
                   <p className="text-2xl font-black text-slate-900 mt-1">{formatCurrency(data.stats.total_revenue)} MAD</p>
                 </div>
                 <div className="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center">
-                  <span className="text-lg font-black text-purple-600">💰</span>
+                  <svg className="w-6 h-6 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 6v2m0 8v2M9 9.5A2.5 2.5 0 0 1 11.5 7H13a2 2 0 0 1 0 4h-2a2 2 0 0 0 0 4h1.5A2.5 2.5 0 0 0 15 12.5"/>
+                  </svg>
                 </div>
               </div>
             </div>

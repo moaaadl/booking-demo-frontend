@@ -159,7 +159,6 @@ const Participants = () => {
               <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-blue-50 text-[#0088FF]">
                 <Users className="w-5 h-5" />
               </div>
-              <span className="text-xs font-bold text-emerald-500 bg-emerald-50 px-2 py-1 rounded-md mb-auto">+2 cette sem.</span>
             </div>
             <div className="text-2xl font-bold text-slate-900 tracking-tight">{loading ? '-' : data?.stats?.total}</div>
             <div className="text-xs text-gray-400 font-medium mt-1">Total participants</div>
@@ -194,7 +193,6 @@ const Participants = () => {
               <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-red-50 text-[#EF4444]">
                 <XCircle className="w-5 h-5" />
               </div>
-              <span className="text-xs font-bold text-red-500 bg-red-50 px-2 py-1 rounded-md mb-auto">-15% ce mois</span>
             </div>
             <div className="text-2xl font-bold text-slate-900 tracking-tight">{loading ? '-' : data?.stats?.canceled}</div>
             <div className="text-xs text-gray-400 font-medium mt-1">Annulés</div>

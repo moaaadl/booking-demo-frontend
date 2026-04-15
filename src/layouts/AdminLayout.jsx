@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Calendar,
+  Building2,
   Users,
   Ticket,
   UserCircle,
@@ -50,16 +51,63 @@ const AdminLayout = () => {
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const fetchNotifications = async () => {
+    try {
+      const res = await api.get('/user/notifications');
+      setNotifications(res.data.data || []);
+      setUnreadCount(res.data.unread_count || 0);
+    } catch {
+      // Ignorer si échec
+    }
+  };
+
+  useEffect(() => {
+    fetchNotifications();
+    const interval = setInterval(fetchNotifications, 60000); // Polling every minute
+    
+    // Optional: add reverb echo real-time here if needed, but polling is safe.
+    if (window.Echo) {
+      const u = JSON.parse(localStorage.getItem('user') || '{}');
+      if (u.id) {
+        window.Echo.private(`App.Models.User.${u.id}`)
+          .notification(() => {
+            fetchNotifications();
+          });
+      }
+    }
+
+    return () => {
+      clearInterval(interval);
+      if (window.Echo) {
+        const u = JSON.parse(localStorage.getItem('user') || '{}');
+        if (u.id) {
+          window.Echo.leave(`App.Models.User.${u.id}`);
+        }
+      }
+    };
+  }, []);
+
+  const markAllAsRead = async () => {
+    try {
+      await api.patch('/user/notifications/read-all');
+      fetchNotifications();
+    } catch (e) {}
+  };
+
   /**
    * Liens de navigation de la sidebar.
    * Les paths correspondent exactement aux routes définies dans App.jsx.
    */
   const menuItems = [
     { icon: LayoutDashboard, label: 'Tableau de bord', path: '/admin/dashboard' },
-    { icon: Calendar, label: 'Événements', path: '/admin/events' },
-    { icon: Users, label: 'Utilisateurs', path: '/admin/users' },
-    { icon: Ticket, label: 'Réservations', path: '/admin/bookings' },
-    { icon: UserCircle, label: 'Profil Admin', path: '/admin/profile' },
+    { icon: Calendar,        label: 'Événements',      path: '/admin/events' },
+    { icon: Building2,       label: 'Espaces',          path: '/admin/spaces' },
+    { icon: Users,           label: 'Utilisateurs',     path: '/admin/users' },
+    { icon: Ticket,          label: 'Réservations',     path: '/admin/bookings' },
+    { icon: UserCircle,      label: 'Profil Admin',     path: '/admin/profile' },
   ];
 
   /**
@@ -149,16 +197,8 @@ const AdminLayout = () => {
           })}
         </nav>
 
-        {/* Bas de la sidebar : Aide + Déconnexion */}
+        {/* Bas de la sidebar : Déconnexion */}
         <div className="p-4 border-t border-gray-100 space-y-0.5">
-          <Link
-            to="/admin/help"
-            className="flex items-center gap-3 px-3 py-2.5 text-[13px] font-medium text-gray-500 hover:bg-gray-50 hover:text-slate-700 rounded-lg transition-all duration-150"
-          >
-            <HelpCircle size={18} className="text-gray-400" />
-            <span>Aide</span>
-          </Link>
-
           {/* Bouton Déconnexion EN ROUGE */}
           <button
             onClick={handleLogout}
@@ -214,30 +254,42 @@ const AdminLayout = () => {
                   aria-label="Notifications"
                 >
                   <Bell size={20} className="text-gray-600" />
-                  <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                  {unreadCount > 0 && (
+                    <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                  )}
                 </button>
 
                 {/* Panneau de notifications */}
                 {showNotifications && (
-                  <div className="absolute right-0 top-12 w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
-                    <div className="p-4 border-b border-gray-100">
+                  <div className="absolute right-0 top-12 w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-50 overflow-hidden flex flex-col max-h-96">
+                    <div className="p-4 border-b border-gray-100 flex items-center justify-between">
                       <h3 className="text-sm font-semibold text-slate-900">Notifications</h3>
+                      {unreadCount > 0 && (
+                        <button onClick={markAllAsRead} className="text-[10px] text-blue-600 hover:underline">
+                          Tout marquer lu
+                        </button>
+                      )}
                     </div>
-                    <div className="p-4 text-sm text-gray-500 text-center py-8">
-                      Aucune nouvelle notification
+                    <div className="overflow-y-auto">
+                      {notifications.length === 0 ? (
+                        <div className="p-4 text-sm text-gray-500 text-center py-8">
+                          Aucune nouvelle notification
+                        </div>
+                      ) : (
+                        notifications.map((n) => (
+                          <div key={n.id} className={`p-3 border-b border-gray-50 text-sm ${n.lu ? 'opacity-60' : 'bg-blue-50/30'}`}>
+                            <div className="font-semibold text-slate-800">{n.titre}</div>
+                            <div className="text-gray-500 text-xs mt-1">{n.message}</div>
+                            <div className="text-gray-400 text-[10px] mt-1">{n.created_at}</div>
+                          </div>
+                        ))
+                      )}
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Icône engrenage — redirige vers les paramètres (profil admin) */}
-              <Link
-                to="/admin/profile"
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                aria-label="Paramètres"
-              >
-                <Settings size={20} className="text-gray-600" />
-              </Link>
+
 
               {/* Avatar admin — affiche les infos de l'utilisateur connecté */}
               <Link
@@ -245,8 +297,12 @@ const AdminLayout = () => {
                 className="flex items-center gap-2 px-2 py-1 hover:bg-gray-50 rounded-lg transition-colors"
                 title={adminUser?.email || 'Admin'}
               >
-                <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-semibold shrink-0">
-                  {getInitials()}
+                <div className="w-9 h-9 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-sm font-semibold shrink-0 overflow-hidden">
+                  {adminUser?.avatar ? (
+                    <img src={adminUser.avatar} alt="Avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    getInitials()
+                  )}
                 </div>
                 {adminUser?.name && (
                   <div className="hidden md:block text-left">

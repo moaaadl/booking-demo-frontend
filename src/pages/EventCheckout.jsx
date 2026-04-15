@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { loadStripe } from '@stripe/stripe-js';
@@ -68,6 +68,71 @@ const CARD_ELEMENT_OPTIONS = {
   hidePostalCode: true,
 };
 
+// ─── Free event confirmation form ────────────────────────────────────────────
+const FreeEventForm = ({ eventData, quantity, setToast, onSuccess, onQuantityChange }) => {
+  const [submitting, setSubmitting] = useState(false);
+  const maxSeats = parseInt(eventData.remaining_seats || 10, 10);
+
+  const handleConfirm = async () => {
+    setSubmitting(true);
+    try {
+      const res = await httpClient.post('/reservations', {
+        evenement_id: eventData.id,
+        nb_tickets: quantity,
+        methode_paiement: 'gratuit',
+      });
+      const reservationData = res.data?.data || res.data;
+      setToast({ type: 'success', message: 'Réservation confirmée ! Votre billet est prêt.' });
+      onSuccess(reservationData);
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Une erreur est survenue.';
+      setToast({ type: 'error', message: msg });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl">
+        <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+        <p className="text-sm font-semibold text-emerald-700">Cet événement est gratuit — aucun paiement requis.</p>
+      </div>
+
+      {/* Quantity */}
+      <div className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+        <div className="flex items-center gap-2 text-sm font-semibold text-gray-500">
+          <Ticket className="w-4 h-4 text-blue-500" />
+          Nombre de billets
+        </div>
+        <div className="flex items-center bg-white border border-gray-200 rounded-xl p-1 shadow-sm">
+          <button type="button" onClick={() => onQuantityChange(-1)} disabled={quantity <= 1}
+            className="w-8 h-8 flex items-center justify-center text-[#006AFF] hover:bg-blue-50 rounded-lg transition-colors disabled:opacity-40">
+            <Minus strokeWidth={2.5} className="w-4 h-4" />
+          </button>
+          <span className="w-10 text-center font-black text-gray-900 text-[15px]">{quantity}</span>
+          <button type="button" onClick={() => onQuantityChange(1)} disabled={quantity >= maxSeats}
+            className="w-8 h-8 flex items-center justify-center text-[#006AFF] hover:bg-blue-50 rounded-lg transition-colors disabled:opacity-40">
+            <Plus strokeWidth={2.5} className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleConfirm}
+        disabled={submitting}
+        className="w-full h-14 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white font-bold rounded-2xl transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 disabled:opacity-70 mt-2"
+      >
+        {submitting
+          ? <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          : <><CheckCircle2 className="w-4 h-4" /> Confirmer ma réservation</>
+        }
+      </button>
+    </div>
+  );
+};
+
 // ─── Inner Stripe form ────────────────────────────────────────────────────────
 const StripeForm = ({ eventData, quantity, setToast, onSuccess, onQuantityChange }) => {
   const stripe   = useStripe();
@@ -78,10 +143,18 @@ const StripeForm = ({ eventData, quantity, setToast, onSuccess, onQuantityChange
   const totalAmount = price * quantity;
   const maxSeats    = parseInt(eventData.remaining_seats || 10, 10);
 
+  const cancelReservation = async (reservationId) => {
+    try {
+      await httpClient.delete(`/reservations/${reservationId}/cancel`);
+    } catch { /* silent — best effort */ }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!stripe || !elements) return;
     setSubmitting(true);
+
+    let reservationData = null;
 
     try {
       // 1. Create reservation
@@ -90,7 +163,7 @@ const StripeForm = ({ eventData, quantity, setToast, onSuccess, onQuantityChange
         nb_tickets:      quantity,
         methode_paiement: 'stripe',
       });
-      const reservationData = resResponse.data?.data || resResponse.data;
+      reservationData = resResponse.data?.data || resResponse.data;
 
       // 2. Get PaymentIntent
       const intentRes = await httpClient.post('/payment/intent', {
@@ -105,6 +178,7 @@ const StripeForm = ({ eventData, quantity, setToast, onSuccess, onQuantityChange
       });
 
       if (error) {
+        await cancelReservation(reservationData.id);
         setToast({ type: 'error', message: error.message });
         return;
       }
@@ -116,11 +190,11 @@ const StripeForm = ({ eventData, quantity, setToast, onSuccess, onQuantityChange
           reservation_id: reservationData?.id,
           type: 'event',
         });
-        
         setToast({ type: 'success', message: 'Paiement réussi ! Votre billet est confirmé.' });
         onSuccess(reservationData);
       }
     } catch (err) {
+      if (reservationData?.id) await cancelReservation(reservationData.id);
       const msg = err.response?.data?.message || 'Une erreur est survenue lors du paiement.';
       setToast({ type: 'error', message: msg });
     } finally {
@@ -191,6 +265,17 @@ const StripeForm = ({ eventData, quantity, setToast, onSuccess, onQuantityChange
 const PayPalForm = ({ eventData, quantity, onQuantityChange, setToast, onSuccess }) => {
   const [submitting, setSubmitting] = useState(false);
   const maxSeats = parseInt(eventData.remaining_seats || 10, 10);
+  // Track the reservation created during createOrder so we can cancel it on failure
+  const pendingReservationRef = useRef(null);
+
+  const cancelPendingReservation = async () => {
+    const resv = pendingReservationRef.current;
+    if (!resv?.id) return;
+    try {
+      await httpClient.delete(`/reservations/${resv.id}/cancel`);
+    } catch { /* silent — best effort */ }
+    pendingReservationRef.current = null;
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -226,9 +311,8 @@ const PayPalForm = ({ eventData, quantity, onQuantityChange, setToast, onSuccess
         </div>
       )}
 
-      {/* The "sb" client-id is PayPal's generic sandbox testing ID if you haven't put yours in .env yet */}
-      <PayPalScriptProvider options={{ 
-        "client-id": import.meta.env.VITE_PAYPAL_CLIENT_ID || "sb", 
+      <PayPalScriptProvider options={{
+        "client-id": import.meta.env.VITE_PAYPAL_CLIENT_ID || "sb",
         currency: "USD",
         "disable-funding": "card,credit,paylater,venmo"
       }}>
@@ -244,22 +328,22 @@ const PayPalForm = ({ eventData, quantity, onQuantityChange, setToast, onSuccess
                 methode_paiement: 'paypal',
               });
               const reservation = resResponse.data?.data || resResponse.data;
+              pendingReservationRef.current = reservation;
 
               const res = await httpClient.post('/payment/paypal/create', {
                 reservation_id: reservation.id,
                 type: "event"
               });
-              
+
               if (res.data?.error) {
-                console.error('PayPal Order Creation Error:', res.data);
+                await cancelPendingReservation();
                 setToast({ type: "error", message: res.data.error || "Erreur lors de la préparation PayPal." });
                 throw new Error(res.data.error);
               }
-              
-              window.currentPaypalReservation = reservation;
+
               return res.data.id;
             } catch (err) {
-              console.error('PayPal createOrder error:', err);
+              await cancelPendingReservation();
               const errorMsg = err.response?.data?.error || err.response?.data?.message || "Erreur lors de la préparation PayPal.";
               setToast({ type: "error", message: errorMsg });
               throw err;
@@ -268,32 +352,39 @@ const PayPalForm = ({ eventData, quantity, onQuantityChange, setToast, onSuccess
           onApprove={async (data) => {
             setSubmitting(true);
             try {
-              const resv = window.currentPaypalReservation;
+              const resv = pendingReservationRef.current;
               const captureRes = await httpClient.post('/payment/paypal/capture', {
                 order_id: data.orderID,
                 reservation_id: resv.id,
                 type: "event"
               });
-              
+
               if (captureRes.data?.error || captureRes.data?.status === 'error') {
-                console.error('PayPal Capture Error:', captureRes.data);
+                await cancelPendingReservation();
                 setToast({ type: "error", message: captureRes.data.message || "Erreur lors de la capture du paiement." });
                 return;
               }
-              
+
+              const confirmedResv = pendingReservationRef.current;
+              pendingReservationRef.current = null;
               setToast({ type: "success", message: "Paiement PayPal réussi !" });
-              onSuccess(resv);
+              onSuccess(confirmedResv);
             } catch (err) {
-              console.error('PayPal onApprove error:', err);
+              await cancelPendingReservation();
               const errorMsg = err.response?.data?.error || err.response?.data?.message || "Erreur lors de la capture du paiement.";
               setToast({ type: "error", message: errorMsg });
             } finally {
               setSubmitting(false);
             }
           }}
-          onError={(err) => {
+          onCancel={async () => {
+            await cancelPendingReservation();
+            setToast({ type: "error", message: "Paiement annulé." });
+          }}
+          onError={async (err) => {
             console.error('PayPal onError:', err);
-            setToast({ type: "error", message: "Le paiement a été annulé ou a échoué." });
+            await cancelPendingReservation();
+            setToast({ type: "error", message: "Le paiement a échoué. Veuillez réessayer." });
           }}
         />
       </PayPalScriptProvider>
@@ -480,107 +571,115 @@ const EventCheckout = () => {
               </div>
             </div>
 
-            {/* ── Right: Payment ── */}
+            {/* ── Right: Payment / Free confirmation ── */}
             <div className="lg:col-span-7 bg-white rounded-[32px] border border-gray-100 shadow-sm p-8">
-              <h2 className="text-xl font-black text-gray-900 mb-6">Méthode de paiement</h2>
 
-              {/* ── Payment method selector ── */}
-              <div className="grid grid-cols-2 gap-3 mb-8">
-                {/* Stripe / Card */}
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('stripe')}
-                  className={`relative flex flex-col items-start gap-3 p-5 rounded-2xl border-2 transition-all duration-200 text-left group ${
-                    paymentMethod === 'stripe'
-                      ? 'border-[#635bff] bg-[#635bff]/5 shadow-sm'
-                      : 'border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50/50'
-                  }`}
-                >
-                  {/* Radio dot */}
-                  <div className={`absolute top-4 right-4 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
-                    paymentMethod === 'stripe' ? 'border-[#635bff]' : 'border-gray-300'
-                  }`}>
-                    {paymentMethod === 'stripe' && <div className="w-2 h-2 bg-[#635bff] rounded-full" />}
+              {price === 0 ? (
+                /* ── Free event: no payment needed ── */
+                <FreeEventForm
+                  eventData={eventData}
+                  quantity={quantity}
+                  setToast={setToast}
+                  onSuccess={handleSuccess}
+                  onQuantityChange={handleQuantityChange}
+                />
+              ) : (
+                <>
+                  <h2 className="text-xl font-black text-gray-900 mb-6">Méthode de paiement</h2>
+
+                  {/* ── Payment method selector ── */}
+                  <div className="grid grid-cols-2 gap-3 mb-8">
+                    {/* Stripe / Card */}
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod('stripe')}
+                      className={`relative flex flex-col items-start gap-3 p-5 rounded-2xl border-2 transition-all duration-200 text-left group ${
+                        paymentMethod === 'stripe'
+                          ? 'border-[#635bff] bg-[#635bff]/5 shadow-sm'
+                          : 'border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50/50'
+                      }`}
+                    >
+                      <div className={`absolute top-4 right-4 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
+                        paymentMethod === 'stripe' ? 'border-[#635bff]' : 'border-gray-300'
+                      }`}>
+                        {paymentMethod === 'stripe' && <div className="w-2 h-2 bg-[#635bff] rounded-full" />}
+                      </div>
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+                        paymentMethod === 'stripe' ? 'bg-[#635bff]/10' : 'bg-gray-100'
+                      }`}>
+                        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+                          <rect x="1" y="4" width="22" height="16" rx="3" stroke={paymentMethod === 'stripe' ? '#635bff' : '#9CA3AF'} strokeWidth="2" />
+                          <path d="M1 10h22" stroke={paymentMethod === 'stripe' ? '#635bff' : '#9CA3AF'} strokeWidth="2" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className={`text-sm font-black leading-tight ${paymentMethod === 'stripe' ? 'text-[#635bff]' : 'text-gray-900'}`}>
+                          Carte bancaire
+                        </p>
+                        <p className="text-[10px] text-gray-400 font-medium mt-0.5">Visa, Mastercard, AMEX</p>
+                      </div>
+                    </button>
+
+                    {/* PayPal */}
+                    <button
+                      type="button"
+                      onClick={() => setPaymentMethod('paypal')}
+                      className={`relative flex flex-col items-start gap-3 p-5 rounded-2xl border-2 transition-all duration-200 text-left group ${
+                        paymentMethod === 'paypal'
+                          ? 'border-[#003087] bg-[#003087]/5 shadow-sm'
+                          : 'border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50/50'
+                      }`}
+                    >
+                      <div className={`absolute top-4 right-4 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
+                        paymentMethod === 'paypal' ? 'border-[#003087]' : 'border-gray-300'
+                      }`}>
+                        {paymentMethod === 'paypal' && <div className="w-2 h-2 bg-[#003087] rounded-full" />}
+                      </div>
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
+                        paymentMethod === 'paypal' ? 'bg-[#003087]/10' : 'bg-gray-100'
+                      }`}>
+                        <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+                          <path d="M19.5 8.5c0 4.5-3 6.5-7 6.5H11L9.5 20H6L8.5 5H15c2.5 0 4.5 1.5 4.5 3.5z" stroke={paymentMethod === 'paypal' ? '#003087' : '#9CA3AF'} strokeWidth="1.5" />
+                        </svg>
+                      </div>
+                      <div>
+                        <p className={`text-sm font-black leading-tight ${paymentMethod === 'paypal' ? 'text-[#003087]' : 'text-gray-900'}`}>
+                          PayPal
+                        </p>
+                        <p className="text-[10px] text-gray-400 font-medium mt-0.5">Payer via votre compte</p>
+                      </div>
+                    </button>
                   </div>
 
-                  {/* Icon */}
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                    paymentMethod === 'stripe' ? 'bg-[#635bff]/10' : 'bg-gray-100'
-                  }`}>
-                    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
-                      <rect x="1" y="4" width="22" height="16" rx="3" stroke={paymentMethod === 'stripe' ? '#635bff' : '#9CA3AF'} strokeWidth="2" />
-                      <path d="M1 10h22" stroke={paymentMethod === 'stripe' ? '#635bff' : '#9CA3AF'} strokeWidth="2" />
-                    </svg>
+                  {/* ── Animated form panels ── */}
+                  <div className="min-h-[280px]">
+                    {paymentMethod === 'stripe' ? (
+                      <div style={{ animation: 'fadeIn 0.25s ease' }}>
+                        <Elements stripe={stripePromise}>
+                          <StripeForm
+                            eventData={eventData}
+                            quantity={quantity}
+                            setToast={setToast}
+                            onSuccess={handleSuccess}
+                            onQuantityChange={handleQuantityChange}
+                          />
+                        </Elements>
+                      </div>
+                    ) : (
+                      <div style={{ animation: 'fadeIn 0.25s ease' }}>
+                        <PayPalForm
+                          eventData={eventData}
+                          quantity={quantity}
+                          totalAmount={totalAmount}
+                          setToast={setToast}
+                          onSuccess={handleSuccess}
+                          onQuantityChange={handleQuantityChange}
+                        />
+                      </div>
+                    )}
                   </div>
-
-                  <div>
-                    <p className={`text-sm font-black leading-tight ${paymentMethod === 'stripe' ? 'text-[#635bff]' : 'text-gray-900'}`}>
-                      Carte bancaire
-                    </p>
-                    <p className="text-[10px] text-gray-400 font-medium mt-0.5">Visa, Mastercard, AMEX</p>
-                  </div>
-                </button>
-
-                {/* PayPal */}
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('paypal')}
-                  className={`relative flex flex-col items-start gap-3 p-5 rounded-2xl border-2 transition-all duration-200 text-left group ${
-                    paymentMethod === 'paypal'
-                      ? 'border-[#003087] bg-[#003087]/5 shadow-sm'
-                      : 'border-gray-100 bg-white hover:border-gray-200 hover:bg-gray-50/50'
-                  }`}
-                >
-                  <div className={`absolute top-4 right-4 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
-                    paymentMethod === 'paypal' ? 'border-[#003087]' : 'border-gray-300'
-                  }`}>
-                    {paymentMethod === 'paypal' && <div className="w-2 h-2 bg-[#003087] rounded-full" />}
-                  </div>
-
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
-                    paymentMethod === 'paypal' ? 'bg-[#003087]/10' : 'bg-gray-100'
-                  }`}>
-                    <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
-                      <path d="M19.5 8.5c0 4.5-3 6.5-7 6.5H11L9.5 20H6L8.5 5H15c2.5 0 4.5 1.5 4.5 3.5z" stroke={paymentMethod === 'paypal' ? '#003087' : '#9CA3AF'} strokeWidth="1.5" />
-                    </svg>
-                  </div>
-
-                  <div>
-                    <p className={`text-sm font-black leading-tight ${paymentMethod === 'paypal' ? 'text-[#003087]' : 'text-gray-900'}`}>
-                      PayPal
-                    </p>
-                    <p className="text-[10px] text-gray-400 font-medium mt-0.5">Payer via votre compte</p>
-                  </div>
-                </button>
-              </div>
-
-              {/* ── Animated form panels ── */}
-              <div className="min-h-[280px]">
-                {paymentMethod === 'stripe' ? (
-                  <div style={{ animation: 'fadeIn 0.25s ease' }}>
-                    <Elements stripe={stripePromise}>
-                      <StripeForm
-                        eventData={eventData}
-                        quantity={quantity}
-                        setToast={setToast}
-                        onSuccess={handleSuccess}
-                        onQuantityChange={handleQuantityChange}
-                      />
-                    </Elements>
-                  </div>
-                ) : (
-                  <div style={{ animation: 'fadeIn 0.25s ease' }}>
-                    <PayPalForm
-                      eventData={eventData}
-                      quantity={quantity}
-                      totalAmount={totalAmount}
-                      setToast={setToast}
-                      onSuccess={handleSuccess}
-                      onQuantityChange={handleQuantityChange}
-                    />
-                  </div>
-                )}
-              </div>
+                </>
+              )}
 
               <p className="text-center text-[10px] text-gray-400 mt-6 leading-relaxed font-medium">
                 En procédant, vous acceptez nos{' '}

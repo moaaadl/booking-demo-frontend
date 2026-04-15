@@ -109,18 +109,17 @@ const MyReservations = () => {
         const response = await httpClient.get("/user/reservations");
 
         if (mounted && response?.data) {
-          if (
-            Array.isArray(response.data.data) &&
-            response.data.data.length > 0
-          ) {
+          if (Array.isArray(response.data.data)) {
             setReservations(response.data.data);
+          } else if (Array.isArray(response.data)) {
+            setReservations(response.data);
           }
         }
       } catch {
         // fallback: static mock data already set as initial state
       } finally {
         if (mounted) {
-          setLoading(false);
+           setLoading(false);
         }
       }
     };
@@ -186,10 +185,18 @@ const MyReservations = () => {
   };
 
   const getEventImage = (item) => {
-    const raw = item.event_image;
+    const raw = item.event_image || item.image || item.event?.image || item.event?.event_image;
 
     if (!raw) {
-      return "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=800";
+      const id = item.id || 1;
+      const placeholders = [
+        "https://images.unsplash.com/photo-1540555700888-ac94ce44490f?auto=format&fit=crop&q=80&w=800",
+        "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&q=80&w=800",
+        "https://images.unsplash.com/photo-1511527661048-7fe73d85e9a4?auto=format&fit=crop&q=80&w=800",
+        "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=800",
+        "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&q=80&w=800",
+      ];
+      return placeholders[id % placeholders.length];
     }
 
     // Already a full URL
@@ -314,32 +321,18 @@ const MyReservations = () => {
                 </div>
               </div>
             </div>
-            {(sortBy !== "latest" || searchQuery) && (
+            {sortBy !== "latest" && (
               <div className="flex flex-wrap items-center gap-2 mb-6 card-fade-in">
-                {searchQuery && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 text-[12px] font-semibold rounded-full">
-                    <Search className="w-3 h-3" />
-                    {searchQuery}
-                    <button
-                      onClick={() => setSearchQuery("")}
-                      className="ml-0.5 hover:text-blue-900 transition-colors"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                )}
-                {sortBy !== "latest" && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 text-purple-700 text-[12px] font-semibold rounded-full">
-                    {sortBy === "price-asc" && "Prix ↑"}
-                    {sortBy === "price-desc" && "Prix ↓"}
-                    <button
-                      onClick={() => setSortBy("latest")}
-                      className="ml-0.5 hover:text-purple-900 transition-colors"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                )}
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 text-purple-700 text-[12px] font-semibold rounded-full">
+                  {sortBy === "price-asc" && "Prix ↑"}
+                  {sortBy === "price-desc" && "Prix ↓"}
+                  <button
+                    onClick={() => setSortBy("latest")}
+                    className="ml-0.5 hover:text-purple-900 transition-colors"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
               </div>
             )}
 

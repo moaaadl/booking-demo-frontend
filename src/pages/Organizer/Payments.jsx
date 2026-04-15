@@ -27,6 +27,7 @@ const Payments = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const filterRef = useRef(null);
+  const searchDebounceRef = useRef(null);
 
   useEffect(() => {
     if (!showFilters) return;
@@ -62,10 +63,13 @@ const Payments = () => {
     return () => { mounted = false; };
   }, [currentPage, search, statusFilter]);
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    setCurrentPage(1);
-    setSearch(searchInput);
+  const handleSearchChange = (value) => {
+    setSearchInput(value);
+    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+    searchDebounceRef.current = setTimeout(() => {
+      setSearch(value);
+      setCurrentPage(1);
+    }, 300);
   };
 
   const clearSearch = () => {
@@ -111,12 +115,12 @@ const Payments = () => {
 
           <div className="flex items-center gap-3">
             {/* Search */}
-            <form onSubmit={handleSearch} className="relative">
+            <div className="relative">
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Référence, acheteur, événement..."
                 className="pl-9 pr-8 py-2.5 bg-white border border-gray-200 text-sm font-medium text-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-[#0088FF]/20 focus:border-[#0088FF] transition-all w-72 shadow-sm"
               />
@@ -125,7 +129,7 @@ const Payments = () => {
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
-            </form>
+            </div>
 
             {/* Filter */}
             <div className="relative" ref={filterRef}>
@@ -179,21 +183,12 @@ const Payments = () => {
         </div>
 
         {/* Active chips */}
-        {(search || statusFilter) && (
+        {statusFilter && (
           <div className="flex flex-wrap items-center gap-2 mb-5">
-            {search && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 text-[12px] font-semibold rounded-full">
-                <Search className="w-3 h-3" />
-                {search}
-                <button onClick={clearSearch} className="ml-0.5 hover:text-blue-900"><X className="w-3 h-3" /></button>
-              </span>
-            )}
-            {statusFilter && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 text-purple-700 text-[12px] font-semibold rounded-full">
-                {STATUS_CONFIG[statusFilter]?.label || statusFilter}
-                <button onClick={() => handleStatusChange('')} className="ml-0.5 hover:text-purple-900"><X className="w-3 h-3" /></button>
-              </span>
-            )}
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 text-purple-700 text-[12px] font-semibold rounded-full">
+              {STATUS_CONFIG[statusFilter]?.label || statusFilter}
+              <button onClick={() => handleStatusChange('')} className="ml-0.5 hover:text-purple-900"><X className="w-3 h-3" /></button>
+            </span>
           </div>
         )}
 

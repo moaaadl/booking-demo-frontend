@@ -118,7 +118,7 @@ const AdminEvents = () => {
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-3xl font-bold text-slate-900">{stats.actifs}</span>
               <span className="inline-flex items-center text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                <TrendingUp size={12} className="mr-1" />+12%
+                <TrendingUp size={12} className="mr-1" />Actif
               </span>
             </div>
           </div>
@@ -285,7 +285,7 @@ const AdminEvents = () => {
                         {getStatusBadge(event.statut)}
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center justify-end gap-2">
                           {actionLoading === event.id ? (
                             <Loader2 size={18} className="animate-spin text-slate-400" />
                           ) : (

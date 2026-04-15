@@ -10,7 +10,7 @@ const XIcon = () => (
 );
 
 const CheckIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M20 6L9 17l-5-5" />
   </svg>
 );
@@ -237,14 +237,8 @@ const CreateSpace = () => {
         
         {toast && (
           <div
-            className={`fixed right-7 top-7 px-5 py-3.5 rounded-xl text-[13px] font-medium flex items-center gap-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.2)] z-[9999] ${
-              toast.type === "error"
-                ? "bg-red-50 text-red-700 border border-red-100"
-                : "bg-emerald-50 text-emerald-700 border border-emerald-100"
-            }`}
-            style={{
-              animation: "slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
-            }}
+            className="fixed right-7 top-24 bg-[#1d1d1f] text-white px-5 py-3.5 rounded-xl text-[13px] font-medium flex items-center gap-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.2)] z-[9999]"
+            style={{ animation: "slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1)" }}
           >
             {toast.type === "error" ? <XIcon /> : <CheckIcon />}
             {toast.message}

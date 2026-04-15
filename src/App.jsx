@@ -14,6 +14,7 @@ const GoogleCallback = lazy(() => import("./pages/Auth/GoogleCallback"));
 const AdminDashboard = lazy(() => import("./pages/Admin/Dashboard"));
 const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
 const Events = lazy(() => import("./pages/Admin/AdminEvents"));
+const AdminSpaces = lazy(() => import("./pages/Admin/AdminSpaces"));
 const Users = lazy(() => import("./pages/Admin/AdminUsers"));
 const Bookings = lazy(() => import("./pages/Admin/AdminReservations"));
 const AdminProfile = lazy(() => import("./pages/Admin/AdminProfile"));
@@ -162,6 +163,7 @@ function App() {
             <Route index element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="events" element={<Events />} />
+            <Route path="spaces" element={<AdminSpaces />} />
             <Route path="users" element={<Users />} />
             <Route path="bookings" element={<Bookings />} />
             <Route path="reservations" element={<Bookings />} />

@@ -247,7 +247,7 @@ const EventDetails = () => {
           
           {/* COLONNE GAUCHE (Contenu) */}
           <div className="lg:col-span-8 pr-0 lg:pr-8">
-            <h2 className="text-2xl font-extrabold text-[#1a1a1a] mb-5 tracking-tight">À propos de l'événement</h2>
+            <h2 className="text-2xl font-extrabold text-slate-900 mb-5 tracking-tight">À propos de l'événement</h2>
             
             <div className="text-gray-600 space-y-5 text-[15px] leading-relaxed mb-12">
               <p>
@@ -261,7 +261,7 @@ const EventDetails = () => {
             </div>
             
             <div className="flex justify-between items-end mb-5">
-              <h2 className="text-2xl font-extrabold text-[#1a1a1a] tracking-tight">Emplacement</h2>
+              <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Emplacement</h2>
               <a 
                 href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`}
                 target="_blank"
@@ -273,7 +273,7 @@ const EventDetails = () => {
               </a>
             </div>
             
-            <div className="relative bg-gray-200 rounded-3xl overflow-hidden h-[300px] shadow-sm z-0">
+            <div className="relative bg-gray-50 rounded-[24px] border border-gray-200/80 overflow-hidden h-[300px] shadow-sm z-0">
               <MapContainer 
                 center={[lat, lng]} 
                 zoom={14} 
@@ -295,10 +295,10 @@ const EventDetails = () => {
 
             {/* Avis et Évaluations */}
             <div className="mt-12 mb-8">
-              <h2 className="text-2xl font-extrabold text-[#1a1a1a] mb-6 tracking-tight">Avis et Évaluations</h2>
+              <h2 className="text-2xl font-extrabold text-slate-900 mb-6 tracking-tight">Avis et Évaluations</h2>
               
               {canReview && (
-                <div className="bg-gray-50 rounded-2xl p-6 mb-8 border border-gray-100">
+                <div className="bg-white rounded-[24px] p-6 mb-8 border border-gray-200/80 shadow-sm">
                   <h3 className="font-bold text-lg mb-3">Laissez un avis</h3>
                   <form onSubmit={handleReviewSubmit} className="space-y-4">
                     <div className="flex items-center gap-2">
@@ -379,54 +379,54 @@ const EventDetails = () => {
             <div className="sticky top-8 space-y-6">
               
               {/* Carte Principale : Détails et Réservation */}
-              <div className="bg-[#FAF9F7] rounded-3xl p-8 shadow-sm border border-gray-100/50 hover:shadow-md transition-shadow">
+              <div className="bg-white rounded-[24px] p-8 shadow-sm border border-gray-200/80 hover:shadow-md transition-shadow">
                 
                 {/* Ligne 1 : Date */}
                 <div className="flex items-start gap-4 mb-7">
-                  <div className="bg-[#E6EFFF] p-2.5 rounded-xl text-[#0057FF] shrink-0">
+                  <div className="bg-blue-50 p-2.5 rounded-xl text-blue-600 shrink-0">
                     <Calendar className="w-5 h-5" strokeWidth={2.5} />
                   </div>
                   <div>
                     <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">QUAND</p>
-                    <h4 className="font-bold text-[#1a1a1a] text-[15px]">{dateStr}</h4>
+                    <h4 className="font-bold text-slate-900 text-[15px]">{dateStr}</h4>
                     <p className="text-sm text-gray-500 font-medium tracking-wide">{timeStr}</p>
                   </div>
                 </div>
 
                 {/* Ligne 2 : Lieu */}
                 <div className="flex items-start gap-4 mb-7">
-                  <div className="bg-[#E6EFFF] p-2.5 rounded-xl text-[#0057FF] shrink-0">
+                  <div className="bg-blue-50 p-2.5 rounded-xl text-blue-600 shrink-0">
                     <MapPin className="w-5 h-5" strokeWidth={2.5} />
                   </div>
                   <div>
                     <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">OÙ</p>
-                    <h4 className="font-bold text-[#1a1a1a] text-[15px]">{location}</h4>
+                    <h4 className="font-bold text-slate-900 text-[15px]">{location}</h4>
                     <p className="text-sm text-gray-500 font-medium tracking-wide">{city}</p>
                   </div>
                 </div>
 
                 {/* Ligne 3 : Places */}
                 <div className="flex items-start gap-4">
-                  <div className="bg-[#E6EFFF] p-2.5 rounded-xl text-[#0057FF] shrink-0">
+                  <div className="bg-blue-50 p-2.5 rounded-xl text-blue-600 shrink-0">
                     <Ticket className="w-5 h-5" strokeWidth={2.5} />
                   </div>
                   <div>
                     <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-0.5">PLACES</p>
-                    <h4 className="font-bold text-[#1a1a1a] text-[15px]">{capacity}</h4>
-                    <p className="text-xs text-[#E53935] font-bold tracking-wide mt-0.5">Bientôt épuisé !</p>
+                    <h4 className="font-bold text-slate-900 text-[15px]">{capacity}</h4>
+                    <p className="text-xs text-red-500 font-bold tracking-wide mt-0.5">Bientôt épuisé !</p>
                   </div>
                 </div>
 
-                <hr className="my-8 border-gray-200/80" />
+                <hr className="my-8 border-gray-100" />
 
                 {/* Prix */}
                 <div className="flex justify-between items-center mb-6">
                   <span className="text-gray-400 text-sm font-semibold tracking-wide">Prix d'entrée</span>
-                  <span className="text-3xl font-black text-[#1a1a1a] tracking-tight">{price} MAD</span>
+                  <span className="text-3xl font-black text-slate-900 tracking-tight">{price} MAD</span>
                 </div>
 
                 {/* Bouton */}
-                <Link to={`/events/${id}/checkout`} className="w-full bg-[#0057FF] hover:bg-[#004BE6] text-white font-bold py-4 px-6 rounded-2xl transition-all shadow-[0_8px_20px_-6px_rgba(0,87,255,0.4)] hover:shadow-[0_12px_24px_-6px_rgba(0,87,255,0.5)] active:scale-[0.98] flex items-center justify-center group">
+                <Link to={`/events/${id}/checkout`} className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 px-6 rounded-2xl transition-all shadow-sm active:scale-[0.98] flex items-center justify-center group">
                   Réserver des billets
                   <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Link>
@@ -438,17 +438,17 @@ const EventDetails = () => {
               </div>
 
               {/* Carte Secondaire : Organisateur */}
-              <div className="bg-[#FAF9F7] rounded-2xl p-4 px-5 flex items-center justify-between border border-gray-100/50 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+              <div className="bg-white rounded-[24px] p-4 px-5 flex items-center justify-between border border-gray-200/80 shadow-sm hover:shadow-md transition-shadow cursor-pointer">
                 <div className="flex items-center gap-4">
-                  <div className="w-11 h-11 bg-emerald-900 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-inner shrink-0 uppercase">
+                  <div className="w-11 h-11 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-[15px] font-extrabold shrink-0 uppercase">
                     {organizerInitials}
                   </div>
                   <div>
                     <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Organisé par</p>
-                    <p className="font-bold text-[#1a1a1a] text-[14px]">{organizerName}</p>
+                    <p className="font-bold text-slate-900 text-[14px]">{organizerName}</p>
                   </div>
                 </div>
-                <div className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center bg-white text-gray-400">
+                <div className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center bg-gray-50 text-gray-400 hover:border-gray-300 transition-colors">
                   <ChevronRight className="w-4 h-4" />
                 </div>
               </div>
