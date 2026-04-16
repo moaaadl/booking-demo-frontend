@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import httpClient from '@/lib/api';
+import httpClient, { resolveStorageUrl } from '@/lib/api';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { Calendar, MapPin, Ticket, Navigation, ChevronRight, User, Star } from 'lucide-react';
@@ -168,7 +168,7 @@ const EventDetails = () => {
   }
 
   const title = eventData.title;
-  const imageUrl = eventData.cover_image;
+  const imageUrl = resolveStorageUrl(eventData.cover_image);
   const categoryName = eventData.category;
   const location = eventData.venue;
   const city = eventData.city || "Marseille";

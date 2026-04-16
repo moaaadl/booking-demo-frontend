@@ -10,7 +10,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import api from '@/lib/api';
+import api, { resolveStorageUrl } from '@/lib/api';
 import { getEcho } from '@/lib/echo';
 
 /**
@@ -490,7 +490,7 @@ const AdminDashboard = () => {
                           <div className="flex items-center gap-3">
                             {item.thumbnail ? (
                               <img
-                                src={item.thumbnail}
+                                src={resolveStorageUrl(item.thumbnail)}
                                 alt={item.name}
                                 className="w-10 h-10 rounded-lg object-cover bg-gray-100 shrink-0"
                               />

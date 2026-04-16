@@ -5,7 +5,7 @@ import {
   Image as ImageIcon, ShieldAlert, ArrowUpRight, MapPin,
   CheckCircle2, Users,
 } from 'lucide-react';
-import api from '@/lib/api';
+import api, { resolveStorageUrl } from '@/lib/api';
 
 /**
  * Page de gestion des espaces pour l'admin.
@@ -278,7 +278,7 @@ const AdminSpaces = () => {
                           <div className="h-12 w-16 bg-slate-100 rounded-md overflow-hidden shrink-0 border border-slate-200 flex items-center justify-center">
                             {space.thumbnail ? (
                               <img
-                                src={space.thumbnail}
+                                src={resolveStorageUrl(space.thumbnail)}
                                 alt={space.title}
                                 className="h-full w-full object-cover"
                                 onError={(e) => { e.target.style.display = 'none'; }}

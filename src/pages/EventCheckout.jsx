@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, CardElement, useStripe, useElements } from '@stripe/react-stripe-js';
-import httpClient from '@/lib/api';
+import httpClient, { resolveStorageUrl } from '@/lib/api';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import {
@@ -522,7 +522,7 @@ const EventCheckout = () => {
             <div className="lg:col-span-5">
               <div className="bg-white rounded-[32px] overflow-hidden border border-gray-100 shadow-sm p-8">
                 {eventData?.cover_image && (
-                  <img src={eventData.cover_image} alt={eventData.title} className="w-full h-48 object-cover rounded-2xl mb-6" />
+                  <img src={resolveStorageUrl(eventData.cover_image)} alt={eventData.title} className="w-full h-48 object-cover rounded-2xl mb-6" />
                 )}
                 <h2 className="text-xl font-black text-gray-900 mb-1">{eventData.title}</h2>
                 <div className="flex items-center text-gray-400 text-sm font-medium mb-8">
