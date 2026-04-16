@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import {
-  Calendar, Eye, CircleSlash, Loader2,
+  Calendar, Eye, CircleSlash, Loader2, CheckCircle2,
   Search, ChevronLeft, ChevronRight, TrendingUp, Clock, AlertOctagon,
   Image as ImageIcon, ShieldAlert, ArrowUpRight
 } from 'lucide-react';
@@ -64,6 +64,18 @@ const AdminEvents = () => {
       fetchEvents();
     } catch (error) {
       console.error('Erreur lors de la mise à jour du statut:', error);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleApprove = async (eventId) => {
+    setActionLoading(eventId);
+    try {
+      await api.put(`/admin/events/${eventId}/approve`);
+      fetchEvents();
+    } catch (error) {
+      console.error('Erreur lors de l\'approbation:', error);
     } finally {
       setActionLoading(null);
     }
@@ -296,6 +308,15 @@ const AdminEvents = () => {
                               >
                                 <Eye size={18} />
                               </button>
+                              {(event.statut === 'planifie' || event.statut === 'en_attente') && (
+                                <button
+                                  onClick={() => handleApprove(event.id)}
+                                  className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                                  title="Approuver et publier"
+                                >
+                                  <CheckCircle2 size={18} />
+                                </button>
+                              )}
                               {event.statut !== 'annule' && (
                                 <button
                                   onClick={() => handleUpdateStatus(event.id, 'annule')}
