@@ -4,7 +4,7 @@ import {
   Search, ChevronLeft, ChevronRight, TrendingUp, Clock, AlertOctagon,
   Image as ImageIcon, ShieldAlert, ArrowUpRight
 } from 'lucide-react';
-import api from '@/lib/api';
+import api, { resolveStorageUrl } from '@/lib/api';
 
 /**
  * Page de gestion des événements pour l'admin.
@@ -246,7 +246,7 @@ const AdminEvents = () => {
                         <div className="flex items-center gap-4">
                           <div className="h-12 w-16 bg-slate-100 rounded-md overflow-hidden shrink-0 border border-slate-200 flex items-center justify-center">
                             {event.thumbnail ? (
-                              <img src={event.thumbnail} alt={event.titre} className="h-full w-full object-cover" />
+                              <img src={resolveStorageUrl(event.thumbnail)} alt={event.titre} className="h-full w-full object-cover" />
                             ) : (
                               <ImageIcon size={20} className="text-slate-400" />
                             )}
