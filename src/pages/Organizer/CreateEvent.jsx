@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Image as ImageIcon, UploadCloud, X, Loader2, MapPin, Calendar, Tag, Info } from 'lucide-react';
-import api from '@/lib/api';
+import api, { resolveStorageUrl } from '@/lib/api';
 
 const XIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -103,7 +103,7 @@ const CreateEvent = () => {
           'Content-Type': 'multipart/form-data'
         }
       });
-      setFormData(prev => ({ ...prev, cover_image: response.data.url }));
+      setFormData(prev => ({ ...prev, cover_image: response.data.path }));
       setToast({ type: "success", message: "Image téléchargée avec succès." });
     } catch (err) {
       setToast({ type: "error", message: err.response?.data?.message || "Erreur lors de l'upload de l'image." });
@@ -234,7 +234,7 @@ const CreateEvent = () => {
                   </div>
                 ) : (
                   <div className="relative w-full h-48 rounded-2xl overflow-hidden border border-gray-200 group bg-gray-100">
-                    <img src={formData.cover_image} alt="Couverture" className="w-full h-full object-cover" />
+                    <img src={resolveStorageUrl(formData.cover_image)} alt="Couverture" className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
                       <button 
                         type="button" 

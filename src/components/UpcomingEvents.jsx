@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { MapPin, SlidersHorizontal, Calendar, X, ChevronDown, Star } from "lucide-react";
 import { Link } from "react-router-dom";
-import httpClient from "@/lib/api";
+import httpClient, { resolveStorageUrl } from "@/lib/api";
 
 const FILTER_TABS = ["Tous", "Événements", "Espaces"];
 
@@ -172,7 +172,7 @@ const UpcomingEvents = () => {
         <div className="relative w-full h-48 sm:h-56 overflow-hidden">
           {/* Background image */}
           {nextEvent.image ? (
-            <img src={nextEvent.image} alt={nextEvent.title} className="absolute inset-0 w-full h-full object-cover" />
+            <img src={resolveStorageUrl(nextEvent.image)} alt={nextEvent.title} className="absolute inset-0 w-full h-full object-cover" />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-r from-slate-800 to-slate-700" />
           )}
@@ -345,11 +345,11 @@ const UpcomingEvents = () => {
             ? Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
             : visibleItems.length > 0
               ? visibleItems.map((item, idx) => {
-                  const imgSrc =
+                  const imgSrc = resolveStorageUrl(
                     item._type === "space" && item.photos?.length > 0
                       ? item.photos[0]
-                      : item.cover_image ||
-                        "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=800";
+                      : item.cover_image
+                  ) || "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&q=80&w=800";
                   const isSpace = item._type === "space";
                   const cityLine = item.city || item.address || "Maroc";
                   const dateLine = isSpace

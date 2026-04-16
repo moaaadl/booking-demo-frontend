@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, MapPin, Calendar, Clock, Pencil, Trash2, ChevronLeft, ChevronRight, AlertTriangle, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import api from '@/lib/api';
+import api, { resolveStorageUrl } from '@/lib/api';
 
 const MyEvents = () => {
   const navigate = useNavigate();
@@ -206,7 +206,7 @@ const MyEvents = () => {
                         <tr key={event.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50 transition-colors">
                           <td className="px-6 py-4">
                             <div className="flex items-center gap-4">
-                              <img src={event.thumbnail} alt={event.name} className="w-12 h-12 rounded-lg object-cover border border-gray-100 shrink-0" />
+                              <img src={resolveStorageUrl(event.thumbnail)} alt={event.name} className="w-12 h-12 rounded-lg object-cover border border-gray-100 shrink-0" />
                               <div className="max-w-[250px]">
                                 <div className="text-[13px] font-bold text-slate-900 tracking-tight truncate">{event.name}</div>
                                 <div className="text-[11px] font-medium text-gray-500 mt-0.5 flex items-center gap-1.5 truncate">
